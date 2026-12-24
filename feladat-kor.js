@@ -7,7 +7,7 @@
   FELADAT.kor = {
     jatek(el, lab, ctx) {
       const s = lap('', ''); let p = [], rajzol = false, jo = false;
-      const gomb = h('button', { class: 'cukor', disabled: true, onclick: () => { const l = Math.max(1, Math.ceil(p.length / 150)); ctx.kesz({ p: p.filter((_, i) => i % l === 0 || i === p.length - 1).map((q) => q.map(Math.round)) }); } }, 'Beküldöm');
+      const gomb = h('button', { class: 'fo', disabled: true, onclick: () => { const l = Math.max(1, Math.ceil(p.length / 150)); ctx.kesz({ p: p.filter((_, i) => i % l === 0 || i === p.length - 1).map((q) => q.map(Math.round)) }); } }, 'Beküldöm');
       const hol = (e) => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(s.getScreenCTM().inverse()); return [q.x, q.y]; };
       const ir = () => { s.innerHTML = vonal(p, SZINEK[ctx.szin]); gomb.disabled = !jo || rajzol; };
       s.addEventListener('pointerdown', (e) => { if (!e.isPrimary) return; s.setPointerCapture(e.pointerId); p = [hol(e)]; rajzol = true; jo = false; ir(); });
@@ -17,7 +17,7 @@
     },
     eredmeny(el, ctx) {
       el.append(h('p', {}, ctx.eredmeny ? ['A köröd ', h('b', {}, szaz(ctx.eredmeny)), '.'] : 'Ebben a körben nem küldtél be rajzot.'));
-      if (ctx.ertek) el.append(svg(vonal(ctx.ertek.p, SZINEK[ctx.szin]), { viewBox: keret(ctx.ertek.p), class: 'szinpad', style: 'border-radius:14px;flex:none;height:auto;aspect-ratio:1' }));
+      if (ctx.ertek) el.append(svg(vonal(ctx.ertek.p, SZINEK[ctx.szin]), { viewBox: keret(ctx.ertek.p), class: 'szinpad', style: 'border-radius:26px;flex:none;height:auto;aspect-ratio:1' }));
     },
     vetit(el, ctx) { el.append(h('div', { class: 'vkozep' }, h('h2', {}, ctx.adat.szoveg), h('p', {}, 'Egyetlen vonallal, a telefonodon.'))); },
     vetitEredmeny(el, ctx) {

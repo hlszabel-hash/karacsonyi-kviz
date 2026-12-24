@@ -1,6 +1,35 @@
 // Közös segédek a telefonhoz és a kivetítőhöz.
-const SZINEK = ['#e0405a', '#f0b429', '#3fae7d', '#5b8def', '#b678e0', '#f07f3c', '#46bfd0', '#e88fb4'];
+const SZINEK = ['#ff5c72', '#ffc53d', '#3ecf8e', '#5c86ff', '#b77bff', '#ff8a45', '#38cfe0', '#ff94c6'];
 const FELADAT = {};
+// A feladatok jelei: menüben, bevezetőn, borítón ugyanaz.
+const JEL = {
+  terkep: ['#37d7c4', '<path d="M24 44C13 31 9 25 9 18a15 15 0 0130 0c0 7-4 13-15 26z"/><circle cx="24" cy="18" r="6" fill="#fff"/>'],
+  meret: ['#ffcd4a', '<rect x="7" y="27" width="12" height="16" rx="4"/><rect x="24" y="5" width="17" height="38" rx="5"/><path d="M31 13h10M34 21h7M31 29h10" stroke="#fff" stroke-width="3"/>'],
+  ritka: ['#c08cff', '<path d="M13 7h22l10 13-21 23L3 20z"/><path d="M3 20h42M17 20l7 21 7-21-7-13z" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>'],
+  szin: ['#ff6b4e', '<circle cx="24" cy="16" r="12"/><circle cx="15" cy="31" r="12" fill="#4d6dff" fill-opacity=".85"/><circle cx="33" cy="31" r="12" fill="#ffcd4a" fill-opacity=".85"/>'],
+  dal: ['#ff8fb8', '<ellipse cx="14" cy="37" rx="9" ry="7"/><ellipse cx="36" cy="32" rx="8" ry="6.500"/><path d="M18 37V11l26-6v27h-5V14l-16 4v19z"/>'],
+  tiz: ['#ff6b4e', '<circle cx="24" cy="27" r="18"/><rect x="19" y="2" width="10" height="7" rx="3"/><path d="M24 17v11l7 5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'],
+  vagas: ['#37d7c4', '<path d="M21 6a18 18 0 000 36z"/><path d="M27 6a18 18 0 010 36z" fill="#4d6dff"/>'],
+  kor: ['#ffcd4a', '<circle cx="24" cy="24" r="16" fill="none" stroke="#ffcd4a" stroke-width="8" stroke-dasharray="88 13" stroke-linecap="round" transform="rotate(-60 24 24)"/>'],
+  darab: ['#7f97ff', '<circle cx="12" cy="13" r="7"/><circle cx="33" cy="10" r="7" fill="#ff6b4e"/><circle cx="24" cy="26" r="7" fill="#ffcd4a"/><circle cx="10" cy="37" r="7" fill="#37d7c4"/><circle cx="37" cy="36" r="7"/>'],
+  szog: ['#c08cff', '<path d="M8 40L34 8" fill="none" stroke="#c08cff" stroke-width="7" stroke-linecap="round"/><path d="M8 40h34" fill="none" stroke="#c08cff" stroke-width="7" stroke-linecap="round"/><path d="M8 40l13-16a21 21 0 018 16z" fill="#fff"/>'],
+  sajat: ['#ffcd4a', '<path d="M8 6h32a5 5 0 015 5v20a5 5 0 01-5 5H25l-10 9v-9H8a5 5 0 01-5-5V11a5 5 0 015-5z"/><path d="M19 17a5.500 5.500 0 115.500 6v3" fill="none" stroke="#10132f" stroke-width="3.500" stroke-linecap="round"/><circle cx="24.500" cy="31" r="2.200" fill="#10132f"/>'],
+};
+const jel = (id, m = 28) => svg((JEL[id] || JEL.sajat)[1], { viewBox: '0 0 48 48', width: m, height: m, fill: (JEL[id] || JEL.sajat)[0], class: 'ikon', 'aria-hidden': 'true' });
+function konfetti() {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return { destroy() {} };
+  const c = h('canvas', { class: 'konfetti' }), g = c.getContext('2d'); document.body.append(c);
+  c.width = innerWidth; c.height = innerHeight;
+  const l = Array.from({ length: 170 }, (_, i) => ({ x: Math.random() * c.width, y: -Math.random() * c.height, v: 2 + Math.random() * 3.500, f: Math.random() * 6, m: 7 + Math.random() * 9, s: SZINEK[i % 8] }));
+  let megy = true; const kezd = performance.now();
+  (function lep(t) {
+    if (!megy) return; g.clearRect(0, 0, c.width, c.height); let van = false;
+    for (const p of l) { p.y += p.v; p.f += 0.06; if (p.y > c.height && t - kezd < 9000) p.y = -20; if (p.y < c.height) van = true;
+      g.save(); g.translate(p.x + Math.sin(p.f) * 22, p.y); g.rotate(p.f); g.fillStyle = p.s; g.fillRect(-p.m / 2, -p.m / 4, p.m, p.m / 2); g.restore(); }
+    van ? requestAnimationFrame(lep) : c.remove();
+  })(kezd);
+  return { destroy() { megy = false; c.remove(); } };
+}
 function h(nev, tul = {}, ...gyerek) {
   const e = document.createElement(nev);
   for (const [k, v] of Object.entries(tul || {})) {
@@ -45,7 +74,7 @@ const kmSzoveg = (km) => km < 1 ? 'telibe találtad' : km.toLocaleString('hu-HU'
 // Számot kérő űrlap. A kuld() hibaszöveget ad vissza, vagy üreset, ha sikerült.
 function szamTipp(el, kerdes, mertek, max, kuld) {
   const mezo = h('input', { class: 'mezo szam', type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: 4, 'aria-label': 'Tipped, ' + mertek, placeholder: 'Tipped' });
-  const hiba = h('p', { class: 'valaszhiba', role: 'alert' }), gomb = h('button', { class: 'cukor', type: 'submit' }, 'Ennyi');
+  const hiba = h('p', { class: 'valaszhiba', role: 'alert' }), gomb = h('button', { class: 'fo', type: 'submit' }, 'Ennyi');
   el.append(h('form', { class: 'kerdes szamos', onsubmit: async (e) => {
     e.preventDefault(); const n = Number(mezo.value.trim());
     if (!mezo.value.trim() || !Number.isInteger(n) || n < 1 || n > max) { hiba.textContent = `Írj be egy számot 1 és ${max.toLocaleString('hu-HU')} között.`; return; }

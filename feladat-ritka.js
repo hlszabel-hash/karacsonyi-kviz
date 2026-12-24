@@ -2,7 +2,7 @@ FELADAT.ritka = {
   jatek(el, lab, ctx) {
     const mezo = h('input', { class: 'mezo', type: 'text', maxlength: 40, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'send', 'aria-label': 'Válasz', placeholder: 'Írd ide a választ' });
     const hiba = h('p', { class: 'valaszhiba', role: 'alert' });
-    const gomb = h('button', { class: 'cukor', type: 'submit' }, 'Beküldöm');
+    const gomb = h('button', { class: 'fo', type: 'submit' }, 'Beküldöm');
     const urlap = h('form', { class: 'kerdes', onsubmit: async (e) => {
       e.preventDefault(); if (!mezo.value.trim()) return;
       gomb.disabled = true; hiba.textContent = '';

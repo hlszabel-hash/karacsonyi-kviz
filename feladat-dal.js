@@ -27,19 +27,23 @@
   FELADAT.dal = {
     jatek(el, lab, ctx) {
       lab.hidden = true;
-      const gombok = ctx.adat.valaszok.map((c) => h('button', { class: 'valasz', onclick: async () => {
-        gombok.forEach((g) => { g.disabled = true; });
-        if (await ctx.kesz({ cim: c }, true)) { gombok.forEach((g) => { g.disabled = false; }); uzen('Nem ment át. Próbáld újra!'); }
-      } }, c));
-      el.append(h('div', { class: 'kerdes' }, h('h2', {}, 'Melyik dal szól?'), gombok));
+      const mezo = h('input', { class: 'mezo', type: 'text', maxlength: 60, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'send', 'aria-label': 'A dal címe', placeholder: 'A dal címe' });
+      const hiba = h('p', { class: 'valaszhiba', role: 'alert' }), gomb = h('button', { class: 'fo', type: 'submit' }, 'Beküldöm');
+      el.append(h('form', { class: 'kerdes', onsubmit: async (e) => {
+        e.preventDefault(); if (!mezo.value.trim()) return;
+        gomb.disabled = true; hiba.textContent = '';
+        const x = await ctx.kesz({ cim: mezo.value }, true);
+        if (x) { hiba.textContent = x; gomb.disabled = false; mezo.focus(); mezo.select(); }
+      } }, h('h2', {}, 'Melyik dal szól?'), h('p', { class: 'kis' }, 'Magyarul vagy eredeti nyelven is jó, és a kisebb elírás sem baj.'), mezo, hiba, gomb, h('button', { class: 'mellek', type: 'button', onclick: () => ctx.kesz({ felad: true }) }, 'Feladom')));
+      mezo.focus();
     },
     eredmeny(el, ctx) {
-      el.append(h('p', {}, 'Ez szólt: ', h('b', {}, ctx.megoldas.cim), h('br'), !ctx.eredmeny ? 'Ebben a körben nem tippeltél.' : ctx.eredmeny.jo ? `Eltaláltad, ${ctx.eredmeny.mp.toLocaleString('hu-HU')} másodperc alatt.` : `Te ezt jelölted be: ${ctx.ertek.cim}.`));
+      el.append(h('p', {}, 'Ez szólt: ', h('b', {}, ctx.megoldas.cim), h('br'), ctx.eredmeny?.jo ? `Eltaláltad, ${ctx.eredmeny.mp.toLocaleString('hu-HU')} másodperc alatt.` : 'Ezt most nem találtad el.'));
     },
     vetit(el, ctx) {
-      const z = jatssz(ctx.vetitoAdat), gomb = h('button', { class: 'cukor', style: 'align-self:flex-start', onclick: () => { z.indul(); gomb.hidden = true; } }, 'Hang bekapcsolása');
+      const z = jatssz(ctx.vetitoAdat), gomb = h('button', { class: 'fo', style: 'align-self:flex-start', onclick: () => { z.indul(); gomb.hidden = true; } }, 'Hang bekapcsolása');
       gomb.hidden = true;
-      el.append(h('div', { class: 'vkozep' }, h('h2', {}, 'Melyik dal szól?'), h('p', {}, 'Válassz a telefonodon! Csak egy tipped van.'), gomb));
+      el.append(h('div', { class: 'vkozep' }, h('h2', {}, 'Melyik dal szól?'), h('p', {}, 'Írd be a címét a telefonodon! Minél hamarabb kitalálod, annál többet ér.'), gomb));
       const hiba = setTimeout(() => { if (hang.state !== 'running') gomb.hidden = false; }, 700);
       Promise.resolve(z.indul()).catch(() => { gomb.hidden = false; });
       return { destroy: () => { clearTimeout(hiba); z.allj(); } };

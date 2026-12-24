@@ -4,7 +4,7 @@
     { viewBox: '0 0 360 360', class: 'szinpad', preserveAspectRatio: 'xMidYMid meet', style: st });
   FELADAT.szog = {
     jatek(el, lab, ctx) { lab.hidden = true; const k = kep(ctx.adat); k.style.flex = '1 1 160px'; el.append(k); szamTipp(el, '', 'fok', 360, (n) => ctx.kesz({ fok: n }, true)); },
-    eredmeny(el, ctx) { el.append(h('p', {}, h('b', {}, `${ctx.megoldas.fok} fok volt.`), ' ', ctx.eredmeny ? `Te ennyit tippeltél: ${ctx.eredmeny.fok}.` : 'Ebben a körben nem tippeltél.'), kep(ctx.adat, 'border-radius:14px;flex:none;height:auto;aspect-ratio:1')); },
+    eredmeny(el, ctx) { el.append(h('p', {}, h('b', {}, `${ctx.megoldas.fok} fok volt.`), ' ', ctx.eredmeny ? `Te ennyit tippeltél: ${ctx.eredmeny.fok}.` : 'Ebben a körben nem tippeltél.'), kep(ctx.adat, 'border-radius:26px;flex:none;height:auto;aspect-ratio:1')); },
     vetit(el, ctx) { el.append(kep(ctx.adat)); },
     vetitEredmeny(el, ctx) { el.append(kep(ctx.adat)); },
     cim: (m) => `${m.fok} fok volt`,

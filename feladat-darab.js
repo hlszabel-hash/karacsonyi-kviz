@@ -11,7 +11,7 @@
       const ido = setTimeout(() => { el.replaceChildren(); kerdez(); }, hatra);
       return { destroy: () => clearTimeout(ido) };
     },
-    eredmeny(el, ctx) { el.append(h('p', {}, h('b', {}, `${ctx.megoldas.db} darab volt.`), ' ', ctx.eredmeny ? `Te ennyit tippeltél: ${ctx.eredmeny.db}.` : 'Ebben a körben nem tippeltél.'), kep(ctx.adat.kupac, 'border-radius:14px;flex:none;height:auto;aspect-ratio:36/38')); },
+    eredmeny(el, ctx) { el.append(h('p', {}, h('b', {}, `${ctx.megoldas.db} darab volt.`), ' ', ctx.eredmeny ? `Te ennyit tippeltél: ${ctx.eredmeny.db}.` : 'Ebben a körben nem tippeltél.'), kep(ctx.adat.kupac, 'border-radius:26px;flex:none;height:auto;aspect-ratio:36/38')); },
     vetit(el) { el.append(h('div', { class: 'vkozep' }, h('h2', {}, 'Nézd a telefonod!'), h('p', {}, 'Négy másodpercig látszanak a szaloncukrok, utána tippelni kell.'))); },
     vetitEredmeny(el, ctx) { el.append(kep(ctx.adat.kupac)); },
     cim: (m) => `${m.db} darab volt`,

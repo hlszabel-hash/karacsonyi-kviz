@@ -25,7 +25,7 @@
           return h('label', {}, nev, be[k]);
         };
         el.append(minta, h('div', { class: 'csuszkak' }, sor('h', 'Árnyalat', 360), sor('s', 'Élénkség', 100), sor('l', 'Világosság', 100)));
-        lab.append(h('button', { class: 'cukor', onclick: () => ctx.kesz({ ...c }) }, 'Ez volt az'));
+        lab.append(h('button', { class: 'fo', onclick: () => ctx.kesz({ ...c }) }, 'Ez volt az'));
         rajz();
       });
     },
