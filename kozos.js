@@ -12,7 +12,7 @@ const JEL = {
   vagas: ['#37d7c4', '<path d="M21 6a18 18 0 000 36z"/><path d="M27 6a18 18 0 010 36z" fill="#4d6dff"/>'],
   kor: ['#ffcd4a', '<circle cx="24" cy="24" r="16" fill="none" stroke="#ffcd4a" stroke-width="8" stroke-dasharray="88 13" stroke-linecap="round" transform="rotate(-60 24 24)"/>'],
   darab: ['#7f97ff', '<circle cx="12" cy="13" r="7"/><circle cx="33" cy="10" r="7" fill="#ff6b4e"/><circle cx="24" cy="26" r="7" fill="#ffcd4a"/><circle cx="10" cy="37" r="7" fill="#37d7c4"/><circle cx="37" cy="36" r="7"/>'],
-  szog: ['#c08cff', '<path d="M8 40L34 8" fill="none" stroke="#c08cff" stroke-width="7" stroke-linecap="round"/><path d="M8 40h34" fill="none" stroke="#c08cff" stroke-width="7" stroke-linecap="round"/><path d="M8 40l13-16a21 21 0 018 16z" fill="#fff"/>'],
+  emoji: ['#ffcd4a', '<circle cx="24" cy="24" r="20"/><circle cx="17" cy="20" r="3.400" fill="#10132f"/><circle cx="31" cy="20" r="3.400" fill="#10132f"/><path d="M13 28q11 13 22 0z" fill="#10132f"/><path d="M18 32q6-3 12 0-6 5-12 0z" fill="#ff6b4e"/>'],
   sajat: ['#ffcd4a', '<path d="M8 6h32a5 5 0 015 5v20a5 5 0 01-5 5H25l-10 9v-9H8a5 5 0 01-5-5V11a5 5 0 015-5z"/><path d="M19 17a5.500 5.500 0 115.500 6v3" fill="none" stroke="#10132f" stroke-width="3.500" stroke-linecap="round"/><circle cx="24.500" cy="31" r="2.200" fill="#10132f"/>'],
 };
 const jel = (id, m = 28) => svg((JEL[id] || JEL.sajat)[1], { viewBox: '0 0 48 48', width: m, height: m, fill: (JEL[id] || JEL.sajat)[0], class: 'ikon', 'aria-hidden': 'true' });
@@ -70,11 +70,16 @@ class Ora { // a szervertől kapott hátralévő időt pörgeti tovább
 }
 const nyugodt = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Felpörgeti a számot a végértékig.
-function porog(el, veg, kesleltet = 0) {
-  if (nyugodt() || !veg) { el.textContent = veg; return el; }
-  el.textContent = 0; const kezd = performance.now() + kesleltet;
-  (function lep(t) { const a = Math.max(0, Math.min(1, (t - kezd) / 900)); el.textContent = Math.round(veg * (1 - (1 - a) ** 3)); if (a < 1) requestAnimationFrame(lep); })(performance.now());
+function porog(el, veg, kesleltet = 0, honnan = 0) {
+  if (nyugodt() || veg === honnan) { el.textContent = veg; return el; }
+  el.textContent = honnan; const kezd = performance.now() + kesleltet;
+  (function lep(t) { const a = Math.max(0, Math.min(1, (t - kezd) / 900)); el.textContent = Math.round(honnan + (veg - honnan) * (1 - (1 - a) ** 3)); if (a < 1) requestAnimationFrame(lep); })(performance.now());
   return el;
+}
+// Képernyőváltás: a régi hátralép és elhalványul, az új puhán beúszik.
+function atmenet(fn) {
+  if (nyugodt() || document.hidden || !document.startViewTransition) { fn(); return; }
+  const t = document.startViewTransition(fn); for (const p of [t.ready, t.finished]) p.catch(() => {});
 }
 const nevsor = (l) => l.length < 2 ? (l[0] ?? '') : l.slice(0, -1).join(', ') + ' és ' + l.at(-1);
 const hsl = (c) => `hsl(${c.h} ${c.s}% ${c.l}%)`;

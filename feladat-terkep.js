@@ -16,10 +16,11 @@
     const d = km / R, f = p.lat * RAD, s = Math.asin(Math.sin(f) * Math.cos(d) + Math.cos(f) * Math.sin(d) * Math.cos(irany));
     return { lat: s / RAD, lng: p.lng + Math.atan2(Math.sin(irany) * Math.sin(d) * Math.cos(f), Math.cos(d) - Math.sin(f) * Math.sin(s)) / RAD };
   }
-  // Segítőkör: a hely biztosan benne van, de sosem a közepén. Ugyanabban a körben mindenkinek ugyanarra tolódik el.
+  // Segítőkör: a hely biztosan benne van, de sosem a közepén: 40 és 93% között bárhol, bármerre. Ugyanabban a körben mindenkinek ugyanarra tolódik el.
   function segitoKor(t, hely, km, mag) {
-    let m = 7; for (const c of mag) m = (m * 31 + c.charCodeAt(0)) % 1000003;
-    const kozep = odebb(hely, km * (0.3 + 0.5 * ((m % 997) / 997)), (m % 360) * RAD), l = []; let elozo = null;
+    let m = 2166136261; for (const c of mag + '/kör') { m = Math.imul(m ^ c.charCodeAt(0), 16777619); m ^= m >>> 13; } // jól szétkevert véletlen
+    const v1 = ((Math.imul(m ^ (m >>> 15), 2246822507) >>> 0) % 9973) / 9973, v2 = ((Math.imul(m ^ (m >>> 12), 3266489909) >>> 0) % 9967) / 9967;
+    const kozep = odebb(hely, km * Math.sqrt(0.16 + 0.7 * v1), v2 * 2 * Math.PI), l = []; let elozo = null;
     for (let i = 0; i <= 120; i++) { const p = odebb(kozep, km, i * 3 * RAD); if (elozo !== null) { while (p.lng - elozo > 180) p.lng -= 360; while (p.lng - elozo < -180) p.lng += 360; } elozo = p.lng; l.push([Math.max(-85, Math.min(85, p.lat)), p.lng]); }
     if (Math.abs(l.at(-1)[1] - l[0][1]) > 180) { const sark = kozep.lat > 0 ? 85 : -85; l.push([sark, l.at(-1)[1]], [sark, l[0][1]]); } // a sark is benne van
     for (const el of [-360, 0, 360]) L.polygon(l.map(([x, y]) => [x, y + el]), { color: '#ff6b4e', weight: 3, fillColor: '#ffcd4a', fillOpacity: 0.22, interactive: false }).addTo(t);

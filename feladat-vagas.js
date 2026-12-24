@@ -11,34 +11,34 @@
     csizma: '<path d="M86 30q60-20 126-14l3 30-10 12q-56-4-108 14L85 58z" fill="#fff4df"/><path d="M92 176q50 14 98-8" fill="none" stroke="#17261f" stroke-width="14"/><circle cx="312" cy="150" r="15" fill="#f0b429"/>',
   };
   const kor = (a) => 'M' + a.pontok.map((p) => p.join(' ')).join('L') + 'z';
-  function rajz(a, vonalak) {
-    const v = (x) => { const d = Math.hypot(x.b[0] - x.a[0], x.b[1] - x.a[1]) || 1, u = [(x.b[0] - x.a[0]) / d * 900, (x.b[1] - x.a[1]) / d * 900];
-      return `x1="${x.a[0] - u[0]}" y1="${x.a[1] - u[1]}" x2="${x.a[0] + u[0]}" y2="${x.a[1] + u[1]}"`; };
-    return `<defs><clipPath id="k"><path d="${kor(a)}"/></clipPath></defs><path d="${kor(a)}" fill="${SZIN[a.nev]}" stroke="#17261f" stroke-width="3" stroke-linejoin="round"/><g clip-path="url(#k)">${DISZ[a.nev] || ''}</g>` +
-      vonalak.map((x) => `<line ${v(x)} stroke="#17261f" stroke-width="7"/><line ${v(x)} stroke="${x.szin}" stroke-width="4"/>`).join('');
+  const ut = (p) => 'M' + p.map((q) => q.map((x) => Math.round(x * 10) / 10).join(' ')).join('L');
+  function rajz(a, vonalak, animal) {
+    const szin = SZIN[a.nev] || '#ff8a45';
+    return `<defs><clipPath id="k"><path d="${kor(a)}"/></clipPath><linearGradient id="vf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".4"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0a0f32" stop-opacity=".35"/></linearGradient></defs><path d="${kor(a)}" transform="translate(5 9)" fill="#0a0f32" opacity=".28"/><path d="${kor(a)}" fill="${szin}" stroke="#17261f" stroke-width="3" stroke-linejoin="round"/><g clip-path="url(#k)">${DISZ[a.nev] || ''}<path d="M0 0h360v330H0z" fill="url(#vf)"/></g>` +
+      vonalak.map((x, i) => `<g fill="none" stroke-linecap="round" stroke-linejoin="round"${animal ? ` class="huzodik" style="--i:${i}"` : ''}><path pathLength="1" d="${ut(x.p)}" stroke="#10132f" stroke-width="8"/><path pathLength="1" d="${ut(x.p)}" stroke="${x.szin}" stroke-width="4.500"/></g>`).join('');
   }
   const lap = () => svg('', { viewBox: '0 0 350 320', class: 'szinpad', style: 'background:#dfe4fb' });
   const szaz = (x) => x.toLocaleString('hu-HU', { maximumFractionDigits: 1 }) + '%';
   const arany = (e) => `${szaz(e.resz)} és ${szaz(100 - e.resz)}`;
-  const vonal = (t) => ({ a: t.ertek.a, b: t.ertek.b, szin: SZINEK[t.szin] });
+  const vonal = (t) => ({ p: t.ertek.p || [t.ertek.a, t.ertek.b], szin: SZINEK[t.szin] });
   FELADAT.vagas = {
     jatek(el, lab, ctx) {
-      const s = lap(); let tipp = ctx.ertek, kezd = null;
-      const gomb = h('button', { class: 'fo', onclick: () => ctx.kesz(tipp) }, 'Elvágom');
-      const ir = () => { s.innerHTML = rajz(ctx.adat, tipp ? [{ ...tipp, szin: SZINEK[ctx.szin] }] : []); gomb.disabled = !tipp; };
-      const hol = (e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(s.getScreenCTM().inverse()); return [p.x, p.y]; };
-      s.addEventListener('pointerdown', (e) => { if (!e.isPrimary) return; s.setPointerCapture(e.pointerId); kezd = hol(e); });
-      s.addEventListener('pointermove', (e) => { if (!kezd || !e.isPrimary) return; const b = hol(e); if (Math.hypot(b[0] - kezd[0], b[1] - kezd[1]) > 12) { tipp = { a: kezd, b }; ir(); ctx.piszkozat(tipp); } });
-      for (const n of ['pointerup', 'pointercancel']) s.addEventListener(n, () => { kezd = null; });
-      el.append(h('p', { class: 'magyar' }, 'Húzz egy vonalat, és ', h('b', {}, `vágd pont félbe ${ctx.adat.cel}!`)), s); lab.append(gomb); ir();
+      const s = lap(); let p = ctx.ertek?.p ?? [], rajzol = false;
+      const gomb = h('button', { class: 'fo', onclick: async () => { const l = Math.max(1, Math.ceil(p.length / 180)); await ctx.kesz({ p: p.filter((_, i) => i % l === 0 || i === p.length - 1) }); } }, 'Elvágom');
+      const ir = () => { s.innerHTML = rajz(ctx.adat, p.length > 1 ? [{ p, szin: SZINEK[ctx.szin] }] : []); gomb.disabled = p.length < 2 || rajzol; };
+      const hol = (e) => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(s.getScreenCTM().inverse()); return [q.x, q.y]; };
+      s.addEventListener('pointerdown', (e) => { if (!e.isPrimary) return; s.setPointerCapture(e.pointerId); p = [hol(e)]; rajzol = true; ir(); });
+      s.addEventListener('pointermove', (e) => { if (!rajzol || !e.isPrimary) return; for (const x of e.getCoalescedEvents?.() ?? [e]) { const q = hol(x), u = p.at(-1); if (Math.hypot(q[0] - u[0], q[1] - u[1]) > 3) p.push(q); } ir(); });
+      for (const n of ['pointerup', 'pointercancel']) s.addEventListener(n, () => { if (!rajzol) return; rajzol = false; ir(); if (p.length > 1 && p.length < 200) ctx.piszkozat({ p }); });
+      el.append(h('p', { class: 'magyar' }, 'Rajzolj vonalat a szélétől a széléig, és ', h('b', {}, `vágd két egyforma darabra ${ctx.adat.cel}!`)), s); lab.append(gomb); ir();
     },
     eredmeny(el, ctx) {
       const s = lap(); s.style.cssText += ';border-radius:26px;flex:none;height:auto;aspect-ratio:35/32';
-      s.innerHTML = rajz(ctx.adat, ctx.ertek ? [vonal(ctx)] : []);
-      el.append(h('p', {}, ctx.eredmeny ? ['Így vágtad ketté: ', h('b', {}, arany(ctx.eredmeny))] : 'Ebben a körben nem vágtál.'), s);
+      s.innerHTML = rajz(ctx.adat, ctx.ertek ? [vonal(ctx)] : [], true);
+      el.append(h('p', {}, ctx.eredmeny ? ['Így vágtad ketté: ', h('b', {}, arany(ctx.eredmeny))] : 'Ebben a körben nem vágtad ketté.'), s);
     },
     vetit(el, ctx) { const s = lap(); s.innerHTML = rajz(ctx.adat, []); el.append(s); },
-    vetitEredmeny(el, ctx) { const s = lap(); s.innerHTML = rajz(ctx.adat, ctx.tippek.filter((t) => t.ertek).map(vonal)); el.append(s); },
+    vetitEredmeny(el, ctx) { const s = lap(); s.innerHTML = rajz(ctx.adat, ctx.tippek.filter((t) => t.ertek).map(vonal), true); el.append(s); },
     cim: () => 'Így vágtátok ketté',
     reszlet: arany,
   };

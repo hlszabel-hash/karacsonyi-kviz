@@ -111,7 +111,7 @@ async function frissit() {
     if (szakadt > 2) uzen(''); szakadt = 0;
     if (elozo === 'oltozo' && v.fazis === 'varo') return; // öltözés közben ne ugorjon el az oldal
     const k = v.kulcs + (v.en.kesz ? 'k' : '') + (v.fazis === 'bevezeto' ? '/' + v.en.levonas : '');
-    if (k !== elozo) { elozo = k; rajz(v); } else if (v.fazis === 'jatek') ora?.allit(v.maradt);
+    if (k !== elozo) { elozo = k; if (v.fazis === 'jatek' && !v.en.kesz) rajz(v); else atmenet(() => { if (elozo === k) rajz(v); }); /* játék közben azonnal kell az érintés */ } else if (v.fazis === 'jatek') ora?.allit(v.maradt);
   } catch (e) {
     if (e.kod === 401 || e.kod === 404) { token = null; emlek.set({}); if (e.kod === 401) belepo(); else { kod = ''; kodLap(); } uzen(e.message); }
     else if (++szakadt > 2) uzen('Megszakadt a kapcsolat, próbálom újra…', true);
