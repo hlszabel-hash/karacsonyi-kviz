@@ -2,6 +2,7 @@ FELADAT.emoji = {
   jatek(el, lab, ctx) {
     lab.hidden = true;
     const mezo = h('input', { class: 'mezo', type: 'text', maxlength: 60, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'send', 'aria-label': 'Megfejtés', placeholder: 'Írd ide a megfejtést' });
+    ctx.lejaratkor(() => mezo.value.trim() ? { cim: mezo.value } : null);
     const hiba = h('p', { class: 'valaszhiba', role: 'alert' }), gomb = h('button', { class: 'fo', type: 'submit' }, 'Beküldöm');
     el.append(h('form', { class: 'kerdes', onsubmit: async (e) => {
       e.preventDefault(); if (!mezo.value.trim()) return;

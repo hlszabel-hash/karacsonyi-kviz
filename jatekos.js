@@ -70,12 +70,13 @@ const lap = (kozep, ...e) => app.append(h('div', { class: 'lap' + (kozep ? ' koz
 const sor = (j, te, pont = j.pont) => h('div', { class: 'sor' + (te ? ' te' : '') }, h('span', { class: 'hely szam' }, j.hely + '.'), avatarKep(j, 38), h('span', { class: 'nev' }, j.nev), h('b', { class: 'szam' }, pont));
 
 function jatekRajz(v) {
+  let vegso = null; // ezt adja be magától, ha lejár az idő
   const ter = h('div', { class: 'ter' }), lab = h('div', { class: 'lab' });
-  if (!v.feladat.oraNelkul) { ora = new Ora(); ora.allit(v.maradt); }
+  if (!v.feladat.oraNelkul) { ora = new Ora(() => { const e = vegso?.(); if (e) { clearTimeout(ido); kuld(e, true).then(frissit, () => {}); } }); ora.allit(v.maradt); }
   app.append(h('div', { class: 'jatek' }, h('div', { class: 'fej' }, avatarKep(v.en, 36), h('b', {}, `${v.feladat.cim} ${v.kor}/${v.feladat.korDb}`), ora?.el ?? ''), ter, lab));
   let ido, varakozo = Promise.resolve();
   const kuld = (ertek, k) => { const p = varakozo.then(() => ker('tipp', { kod, token, kulcs: v.kulcs, ertek, kesz: k })); varakozo = p.catch(() => {}); return p; };
-  const ctx = { mag: v.kod + '/' + v.kor, segit: () => ker('enyem', { kod, token }, SEGIT), adat: v.adat, ertek: v.en.ertek, szin: v.en.szin, eltelt: v.eltelt,
+  const ctx = { lejaratkor: (fn) => { vegso = fn; }, probal: (e) => kuld(e, false).then((o) => ({ ertek: o.ertek }), (x) => ({ hiba: x.kod ? x.message : 'Nem ment át. Próbáld újra!' })), mag: v.kod + '/' + v.kor, segit: () => ker('enyem', { kod, token }, SEGIT), adat: v.adat, ertek: v.en.ertek, szin: v.en.szin, eltelt: v.eltelt,
     piszkozat: (e) => { clearTimeout(ido); ido = setTimeout(() => kuld(e, false).catch(() => {}), 300); },
     kesz: async (e, visszaadja) => {
       clearTimeout(ido);
@@ -111,7 +112,7 @@ async function frissit() {
     if (szakadt > 2) uzen(''); szakadt = 0;
     if (elozo === 'oltozo' && v.fazis === 'varo') return; // öltözés közben ne ugorjon el az oldal
     const k = v.kulcs + (v.en.kesz ? 'k' : '') + (v.fazis === 'bevezeto' ? '/' + v.en.levonas : '');
-    if (k !== elozo) { elozo = k; if (v.fazis === 'jatek' && !v.en.kesz) rajz(v); else atmenet(() => { if (elozo === k) rajz(v); }); /* játék közben azonnal kell az érintés */ } else if (v.fazis === 'jatek') ora?.allit(v.maradt);
+    if (k !== elozo) { elozo = k; rajz(v); } else if (v.fazis === 'jatek') ora?.allit(v.maradt);
   } catch (e) {
     if (e.kod === 401 || e.kod === 404) { token = null; emlek.set({}); if (e.kod === 401) belepo(); else { kod = ''; kodLap(); } uzen(e.message); }
     else if (++szakadt > 2) uzen('Megszakadt a kapcsolat, próbálom újra…', true);

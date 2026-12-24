@@ -1,12 +1,12 @@
 (() => {
   const mp = (ms) => (ms / 1000).toLocaleString('hu-HU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  // Stopperóra: a mutató 15 másodperc alatt ér körbe. A fedél két fele 3 másodpercnél csukódik össze.
+  // Stopperóra: a mutató 10 másodperc alatt ér körbe. A fedél két fele 3 másodpercnél csukódik össze.
   function ora() {
-    const vonas = Array.from({ length: 60 }, (_, i) => `<path d="M150 ${i % 4 ? 34 : 28}V44" stroke="${i % 4 ? '#8a94c9' : '#10132f'}" stroke-width="${i % 4 ? 2 : 4}" stroke-linecap="round" transform="rotate(${i * 6} 150 150)"/>`).join('');
-    const szam = Array.from({ length: 5 }, (_, i) => { const t = i * 72 * Math.PI / 180; return `<text x="${150 + 88 * Math.sin(t)}" y="${157 - 88 * Math.cos(t)}" text-anchor="middle" font-size="20" font-weight="800" fill="#10132f">${i ? i * 3 : 15}</text>`; }).join('');
-    const e = h('div', { class: 'stopper' }, h('div', { class: 'gombfej' }), h('div', { class: 'fulecske' }), h('div', { class: 'szamlap' }, svg(`<circle cx="150" cy="150" r="148" fill="#f3f5ff"/><circle cx="150" cy="150" r="126" fill="#fff"/>${vonas}${szam}<g class="mutato"><path d="M150 172V46" stroke="#4d6dff" stroke-width="5" stroke-linecap="round"/></g><circle cx="150" cy="150" r="9" fill="#10132f"/>`, { viewBox: '0 0 300 300' }),
-      h('b', { class: 'kijelzo szam' }, '0,00'), h('i', { class: 'fedel bal' }), h('i', { class: 'fedel jobb' }), h('div', { class: 'zarfelirat' })));
-    return { e, mutat(ms) { e.querySelector('.mutato').setAttribute('transform', `rotate(${ms / 15000 * 360} 150 150)`); e.querySelector('.kijelzo').textContent = mp(ms); }, zar(sz) { e.querySelector('.zarfelirat').textContent = sz; e.classList.add('zart'); } };
+    const vonas = Array.from({ length: 100 }, (_, i) => { const nagy = i % 10 === 0, koz = i % 5 === 0; return `<path d="M150 ${nagy ? 40 : 30}V${nagy ? 18 : 18}" stroke="${nagy ? '#ffcd4a' : koz ? '#cfd6ff' : '#5c68b5'}" stroke-width="${nagy ? 5 : 2}" stroke-linecap="round" transform="rotate(${i * 3.6} 150 150)"/>`; }).join('');
+    const szam = Array.from({ length: 10 }, (_, i) => { const t = i * 36 * Math.PI / 180; return `<text x="${150 + 92 * Math.sin(t)}" y="${157 - 92 * Math.cos(t)}" text-anchor="middle" font-size="21" font-weight="800" fill="#e6eaff">${i || 10}</text>`; }).join('');
+    const e = h('div', { class: 'stopper' }, h('div', { class: 'gombfej' }), h('div', { class: 'fulecske' }), h('div', { class: 'szamlap' }, svg(`<defs><radialGradient id="szl"><stop stop-color="#33409a"/><stop offset="1" stop-color="#141842"/></radialGradient></defs><circle cx="150" cy="150" r="150" fill="url(#szl)"/>${vonas}${szam}<circle class="iv" cx="150" cy="150" r="140" pathLength="100" fill="none" stroke="#ff6b4e" stroke-width="7" stroke-dasharray="0 100" stroke-linecap="round" transform="rotate(-90 150 150)"/><g class="mutato"><path d="M147 176L149 34h2l2 142z" fill="#ff6b4e"/></g><circle cx="150" cy="150" r="11" fill="#fff"/><circle cx="150" cy="150" r="5" fill="#ff6b4e"/>`, { viewBox: '0 0 300 300' }),
+      h('b', { class: 'kijelzo szam' }, '0,00'), h('i', { class: 'fedel bal' }), h('i', { class: 'fedel jobb' }), h('div', { class: 'zarfelirat' }, h('span', {}))));
+    return { e, mutat(ms) { e.querySelector('.mutato').setAttribute('transform', `rotate(${ms / 10000 * 360} 150 150)`); e.querySelector('.iv').setAttribute('stroke-dasharray', `${Math.min(100, ms / 100)} 100`); e.querySelector('.kijelzo').textContent = mp(ms); }, zar(sz) { e.querySelector('.zarfelirat span').textContent = sz; e.classList.add('zart'); } };
   }
   FELADAT.tiz = {
     jatek(el, lab, ctx) {

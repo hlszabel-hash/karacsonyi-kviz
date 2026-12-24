@@ -14,7 +14,7 @@
   FELADAT.darab = {
     jatek(el, lab, ctx) {
       const hatra = ctx.adat.latszik * 1000 - ctx.eltelt;
-      const kerdez = () => szamTipp(el, `Hány ${fajta(ctx.adat.kupac)[0]} láttál?`, 'db', 9999, (n) => ctx.kesz({ db: n }, true));
+      const kerdez = () => szamTipp(el, `Hány ${fajta(ctx.adat.kupac)[0]} láttál?`, 'db', 9999, (n) => ctx.kesz({ db: n }, true), ctx, (n) => ({ db: n }));
       lab.hidden = true;
       if (hatra <= 0) return kerdez();
       el.append(kep(ctx.adat.kupac));

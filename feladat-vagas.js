@@ -20,25 +20,21 @@
   const lap = () => svg('', { viewBox: '0 0 350 320', class: 'szinpad', style: 'background:#dfe4fb' });
   const szaz = (x) => x.toLocaleString('hu-HU', { maximumFractionDigits: 1 }) + '%';
   const arany = (e) => `${szaz(e.resz)} és ${szaz(100 - e.resz)}`;
-  const vonal = (t) => ({ p: t.ertek.p || [t.ertek.a, t.ertek.b], szin: SZINEK[t.szin] });
+  const vonal = (t) => (t.ertek.v ?? [t.ertek.p]).map((p) => ({ p, szin: SZINEK[t.szin] }));
   FELADAT.vagas = {
     jatek(el, lab, ctx) {
-      const s = lap(); let p = ctx.ertek?.p ?? [], rajzol = false;
-      const gomb = h('button', { class: 'fo', onclick: async () => { const l = Math.max(1, Math.ceil(p.length / 180)); await ctx.kesz({ p: p.filter((_, i) => i % l === 0 || i === p.length - 1) }); } }, 'Elvágom');
-      const ir = () => { s.innerHTML = rajz(ctx.adat, p.length > 1 ? [{ p, szin: SZINEK[ctx.szin] }] : []); gomb.disabled = p.length < 2 || rajzol; };
-      const hol = (e) => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(s.getScreenCTM().inverse()); return [q.x, q.y]; };
-      s.addEventListener('pointerdown', (e) => { if (!e.isPrimary) return; s.setPointerCapture(e.pointerId); p = [hol(e)]; rajzol = true; ir(); });
-      s.addEventListener('pointermove', (e) => { if (!rajzol || !e.isPrimary) return; for (const x of e.getCoalescedEvents?.() ?? [e]) { const q = hol(x), u = p.at(-1); if (Math.hypot(q[0] - u[0], q[1] - u[1]) > 3) p.push(q); } ir(); });
-      for (const n of ['pointerup', 'pointercancel']) s.addEventListener(n, () => { if (!rajzol) return; rajzol = false; ir(); if (p.length > 1 && p.length < 200) ctx.piszkozat({ p }); });
-      el.append(h('p', { class: 'magyar' }, 'Rajzolj vonalat a szélétől a széléig, és ', h('b', {}, `vágd két egyforma darabra ${ctx.adat.cel}!`)), s); lab.append(gomb); ir();
+      const s = lap(), t = rajztabla(s, (v, rajzol, kesz) => { s.innerHTML = rajz(ctx.adat, v.filter((l) => l.length > 1).map((p) => ({ p, szin: SZINEK[ctx.szin] }))); gomb.disabled = !v.length || rajzol; if (kesz && v.length) ctx.piszkozat({ v: t.ritkit(400) }); }, ctx.ertek?.v ?? []);
+      const gomb = h('button', { class: 'fo', onclick: () => ctx.kesz({ v: t.ritkit(400) }) }, 'Elvágom');
+      ctx.lejaratkor(() => t.v.length ? { v: t.ritkit(400) } : null);
+      el.append(h('p', { class: 'magyar' }, 'Rajzolj vonalat a szélétől a széléig, és ', h('b', {}, `vágd két egyforma darabra ${ctx.adat.cel}!`)), s); lab.append(t.vissza, gomb, t.torol); t.frissit();
     },
     eredmeny(el, ctx) {
       const s = lap(); s.style.cssText += ';border-radius:26px;flex:none;height:auto;aspect-ratio:35/32';
-      s.innerHTML = rajz(ctx.adat, ctx.ertek ? [vonal(ctx)] : [], true);
+      s.innerHTML = rajz(ctx.adat, ctx.ertek ? vonal(ctx) : [], true);
       el.append(h('p', {}, ctx.eredmeny ? ['Így vágtad ketté: ', h('b', {}, arany(ctx.eredmeny))] : 'Ebben a körben nem vágtad ketté.'), s);
     },
     vetit(el, ctx) { const s = lap(); s.innerHTML = rajz(ctx.adat, []); el.append(s); },
-    vetitEredmeny(el, ctx) { const s = lap(); s.innerHTML = rajz(ctx.adat, ctx.tippek.filter((t) => t.ertek).map(vonal), true); el.append(s); },
+    vetitEredmeny(el, ctx) { const s = lap(); s.innerHTML = rajz(ctx.adat, ctx.tippek.filter((t) => t.ertek).flatMap(vonal), true); el.append(s); },
     cim: () => 'Így vágtátok ketté',
     reszlet: arany,
   };

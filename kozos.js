@@ -63,9 +63,11 @@ function uzen(sz, tart) {
 }
 const oraIro = (ms) => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 class Ora { // a szervertől kapott hátralévő időt pörgeti tovább
-  constructor() { this.el = h('span', { class: 'ido szam', role: 'timer' }); this.id = setInterval(() => this.rajz(), 200); }
-  allit(ms) { this.vege = performance.now() + ms; this.rajz(); }
-  rajz() { const m = Math.max(0, (this.vege ?? 0) - performance.now()); this.el.textContent = oraIro(m); this.el.classList.toggle('keves', m < 10000); }
+  constructor(vegen) { this.vegen = vegen; this.el = h('span', { class: 'ido szam', role: 'timer' }); this.id = setInterval(() => this.rajz(), 200); }
+  allit(ms) { if (ms > 1500) this.leadva = this.lejart = false; this.vege = performance.now() + ms; this.rajz(); }
+  rajz() { const m = Math.max(0, (this.vege ?? 0) - performance.now()); this.el.textContent = oraIro(m); this.el.classList.toggle('keves', m < 10000);
+    if (this.vege && m < 350 && !this.leadva) { this.leadva = true; this.vegen?.(); } // még időben beadja, ami a képernyőn van
+    if (this.vege && !m && !this.lejart) { this.lejart = true; villan('Lejárt az idő!'); } }
   destroy() { clearInterval(this.id); }
 }
 const nyugodt = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -76,6 +78,25 @@ function porog(el, veg, kesleltet = 0, honnan = 0) {
   (function lep(t) { const a = Math.max(0, Math.min(1, (t - kezd) / 900)); el.textContent = Math.round(honnan + (veg - honnan) * (1 - (1 - a) ** 3)); if (a < 1) requestAnimationFrame(lep); })(performance.now());
   return el;
 }
+// Rövid, átkattintható felirat a képernyő közepén.
+function villan(szoveg, alatta) {
+  if (nyugodt()) return; document.querySelector('.villan')?.remove();
+  const e = h('div', { class: 'villan', 'aria-hidden': 'true' }, h('b', {}, szoveg), alatta && h('span', {}, alatta)); document.body.append(e); setTimeout(() => e.remove(), 1400);
+}
+// Rajztábla: a vonalak gyűlnek, a nyíl az utolsót veszi vissza, a kuka mindet.
+function rajztabla(s, valt, kezdet = []) {
+  const v = kezdet; let rajzol = false;
+  const hol = (e) => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(s.getScreenCTM().inverse()); return [q.x, q.y]; };
+  s.addEventListener('pointerdown', (e) => { if (!e.isPrimary) return; s.setPointerCapture(e.pointerId); v.push([hol(e)]); rajzol = true; frissit(); });
+  s.addEventListener('pointermove', (e) => { if (!rajzol || !e.isPrimary) return; const l = e.getCoalescedEvents?.() ?? []; for (const x of l.length ? l : [e]) { const q = hol(x), u = v.at(-1).at(-1); if (Math.hypot(q[0] - u[0], q[1] - u[1]) > 3) v.at(-1).push(q); } frissit(); });
+  for (const n of ['pointerup', 'pointercancel']) s.addEventListener(n, () => { if (!rajzol) return; rajzol = false; if (v.at(-1).length < 2) v.pop(); frissit(true); });
+  const ikon = (d) => svg(`<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>`, { viewBox: '0 0 24 24', width: 27, height: 27 });
+  const vissza = h('button', { class: 'gombocska rajzgomb', 'aria-label': 'Utolsó vonal visszavonása', onclick: () => { v.pop(); frissit(true); } }, ikon('M9 6L4 11l5 5M4 11h10a5.500 5.500 0 010 11h-3'));
+  const torol = h('button', { class: 'gombocska rajzgomb', 'aria-label': 'Rajz törlése', onclick: () => { v.length = 0; frissit(true); } }, ikon('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5'));
+  function frissit(kesz) { vissza.disabled = torol.disabled = !v.length || rajzol; valt(v, rajzol, kesz); }
+  const ritkit = (max) => { const n = v.reduce((x, l) => x + l.length, 0), l = Math.max(1, Math.ceil(n / max)); return v.map((x) => x.filter((_, i) => i % l === 0 || i === x.length - 1)); };
+  return { v, vissza, torol, ritkit, frissit };
+}
 // Képernyőváltás: a régi hátralép és elhalványul, az új puhán beúszik.
 function atmenet(fn) {
   if (nyugodt() || document.hidden || !document.startViewTransition) { fn(); return; }
@@ -85,9 +106,10 @@ const nevsor = (l) => l.length < 2 ? (l[0] ?? '') : l.slice(0, -1).join(', ') + 
 const hsl = (c) => `hsl(${c.h} ${c.s}% ${c.l}%)`;
 const kmSzoveg = (km) => km < 1 ? 'telibe találtad' : km.toLocaleString('hu-HU') + ' km';
 // Számot kérő űrlap. A kuld() hibaszöveget ad vissza, vagy üreset, ha sikerült.
-function szamTipp(el, kerdes, mertek, max, kuld) {
+function szamTipp(el, kerdes, mertek, max, kuld, ctx, ertek) {
   const mezo = h('input', { class: 'mezo szam', type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: 4, 'aria-label': 'Tipped, ' + mertek, placeholder: 'Tipped' });
   const hiba = h('p', { class: 'valaszhiba', role: 'alert' }), gomb = h('button', { class: 'fo', type: 'submit' }, 'Ennyi');
+  ctx?.lejaratkor(() => { const n = Number(mezo.value.trim()); return Number.isInteger(n) && n > 0 && n <= max ? ertek(n) : null; });
   el.append(h('form', { class: 'kerdes szamos', onsubmit: async (e) => {
     e.preventDefault(); const n = Number(mezo.value.trim());
     if (!mezo.value.trim() || !Number.isInteger(n) || n < 1 || n > max) { hiba.textContent = `Írj be egy számot 1 és ${max.toLocaleString('hu-HU')} között.`; return; }

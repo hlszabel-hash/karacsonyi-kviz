@@ -10,6 +10,7 @@ FELADAT.sajat = {
       return;
     }
     const mezo = h('input', { class: 'mezo', type: 'text', maxlength: 80, autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'send', 'aria-label': 'Válasz', placeholder: 'Írd ide a választ' }), gomb = h('button', { class: 'fo', type: 'submit' }, 'Beküldöm');
+    ctx.lejaratkor(() => mezo.value.trim() ? { valasz: mezo.value } : null);
     el.append(h('form', { class: 'kerdes', onsubmit: async (e) => { e.preventDefault(); if (!mezo.value.trim()) return; gomb.disabled = true; const x = await ctx.kesz({ valasz: mezo.value }, true); if (x) { uzen(x); gomb.disabled = false; } } }, h('h2', {}, ctx.adat.kerdes), mezo, gomb));
     mezo.focus();
   },
