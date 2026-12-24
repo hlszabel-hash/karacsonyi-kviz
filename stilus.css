@@ -402,6 +402,7 @@ body.telefon::before{content:"";position:fixed;inset:0;z-index:-1;background:rad
 .qralja{position:absolute;left:0;right:0;bottom:0;padding:22px 22px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;text-align:center;font-weight:650;z-index:2}
 /* a jó megoldás jelzése */
 .jomeret{animation:megjon .8s .9s backwards}.jelkulcs{display:flex;align-items:center;gap:12px;font-size:16px!important;color:var(--halvany)}.jelkulcs i{flex:none;width:30px;height:22px;border:2.5px dashed #ffcd4a;border-radius:5px;background:#ffcd4a22}.jelkulcs.feher i{height:0;border:0;border-top:4px dashed #ffcd4a;border-radius:0;background:none}
+.forma{animation:megjon .6s calc(.25s + var(--i)*.16s) backwards}.szinkulcs{display:flex;gap:26px;font-weight:700}.szinkulcs span{display:flex;align-items:center;gap:10px}.szinkulcs i{width:26px;height:26px;border-radius:8px;border:2px solid #10132f;box-shadow:0 0 0 2px #fff5}
 .tippvonal{animation:beuszikj .5s calc(.4s + var(--i)*.14s) backwards}
 .megfejtes{font-size:clamp(28px,8vw,38px)!important;line-height:1.2!important;padding-bottom:.12em}
 .emojik.oriasi{font-size:min(clamp(60px,12vw,200px),calc(min(56vw,1040px)/(var(--n,3)*1.62)),30vh)!important}.vkozep h2{line-height:1.14;padding-bottom:.06em}
