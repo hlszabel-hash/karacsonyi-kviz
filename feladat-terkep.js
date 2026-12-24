@@ -1,6 +1,6 @@
 (() => {
   // Az utcakép csak a beúszás után kezd töltődni, és készen, áttűnve jelenik meg, így nem akasztja meg a mozgást.
-  const BEUSZIK = 420;
+  const BEUSZIK = document.body?.classList.contains('telefon') ? 420 : 1000;
   const utca = (a) => { const d = h('div', { class: 'utca' }); setTimeout(() => { if (!d.isConnected) return; const k = keret(a), be = () => k.classList.add('kesz'); k.addEventListener('load', () => setTimeout(be, 250)); setTimeout(be, 5000); d.append(k); }, nyugodt() ? 0 : BEUSZIK); return d; };
   const keret = (a) => h('iframe', {
     src: `https://maps.google.com/maps?layer=c&cbll=${a.lat},${a.lng}&cbp=12,${a.irany},0,0,0&hl=hu&output=svembed`,

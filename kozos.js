@@ -17,7 +17,7 @@ const JEL = {
 };
 const jel = (id, m = 28) => svg((JEL[id] || JEL.sajat)[1], { viewBox: '0 0 48 48', width: m, height: m, fill: (JEL[id] || JEL.sajat)[0], class: 'ikon', 'aria-hidden': 'true' });
 function konfetti() {
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return { destroy() {} };
+  if (nyugodt()) return { destroy() {} };
   const c = h('canvas', { class: 'konfetti' }), g = c.getContext('2d'); document.body.append(c);
   c.width = innerWidth; c.height = innerHeight;
   const l = Array.from({ length: 170 }, (_, i) => ({ x: Math.random() * c.width, y: -Math.random() * c.height, v: 2 + Math.random() * 3.500, f: Math.random() * 6, m: 7 + Math.random() * 9, s: SZINEK[i % 8] }));
@@ -70,7 +70,8 @@ class Ora { // a szervertől kapott hátralévő időt pörgeti tovább
     if (this.vege && !m && !this.lejart) { this.lejart = true; villan('Lejárt az idő!'); } }
   destroy() { clearInterval(this.id); }
 }
-const nyugodt = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const nyugodt = () => document.documentElement.classList.contains('nyugodt');
+if (matchMedia('(prefers-reduced-motion:reduce)').matches) document.documentElement.classList.add('nyugodt'); // a kivetítő felülírja a saját beállításával
 // Felpörgeti a számot a végértékig.
 function porog(el, veg, kesleltet = 0, honnan = 0) {
   if (nyugodt() || veg === honnan) { el.textContent = veg; return el; }
@@ -83,6 +84,15 @@ function villan(szoveg, alatta) {
   if (nyugodt()) return; document.querySelector('.villan')?.remove();
   const e = h('div', { class: 'villan', 'aria-hidden': 'true' }, h('b', {}, szoveg), alatta && h('span', {}, alatta)); document.body.append(e); setTimeout(() => e.remove(), 1400);
 }
+// Színes függöny a kérdések között: átsöpör a képernyőn, és takarásban cseréli a tartalmat.
+function fuggony(cim, alatta, ikon, csere) {
+  if (nyugodt() || document.hidden) { csere(); return; }
+  document.querySelector('.fuggony')?.remove(); document.activeElement?.blur();
+  const e = h('div', { class: 'fuggony', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('div', { class: 'fugszoveg' }, ikon, h('b', {}, cim), alatta && h('span', {}, alatta)));
+  document.body.append(e); setTimeout(csere, 620); setTimeout(() => e.remove(), 1900);
+}
+// Pontcsík egy sor mögött: balról kicsúszik a pontnak megfelelő hosszig.
+const csik = (szin, pont, max, kesleltet) => h('i', { class: 'csik', style: `--sz:${SZINEK[szin]};--w:${Math.max(0, Math.min(100, pont / Math.max(1, max) * 100))}%;animation-delay:${kesleltet}ms` });
 // Rajztábla: a vonalak gyűlnek, a nyíl az utolsót veszi vissza, a kuka mindet.
 function rajztabla(s, valt, kezdet = []) {
   const v = kezdet; let rajzol = false;
