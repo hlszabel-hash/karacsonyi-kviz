@@ -261,8 +261,16 @@ function rajz() {
     futo = { destroy: () => { idok.forEach(clearTimeout); vege.forEach((x) => x.destroy()); } };
   }
 }
+// Ha egy nagy feliratos lap nem fér el, addig kicsinyíti, amíg az egész látszik.
+function befer() {
+  for (const k of app.querySelectorAll('.vfo>.vkozep,.vfo>.dalvetit,.vfo>.kerdes')) {
+    const d = k.parentElement; k.style.zoom = ''; let z = 1;
+    for (let i = 0; i < 14 && (d.scrollWidth > d.clientWidth + 2 || d.scrollHeight > d.clientHeight + 2 || k.getBoundingClientRect().height > d.clientHeight - 8) && z > 0.35; i++) { z *= 0.92; k.style.zoom = z; }
+  }
+}
+addEventListener('resize', befer); document.fonts?.ready.then(befer);
 function fogad(uj) { if (elozo === 'pult' || uj.kod !== kod) return; v = uj; if (v.kulcs === elozo) { elo(); return; } const k = elozo = v.kulcs; elo = () => {};
-  const csere = () => { if (elozo === k) { rajz(); elo(); } }, f = v.feladat;
+  const csere = () => { if (elozo === k) { rajz(); elo(); befer(); } }, f = v.feladat;
   const felirat = { bevezeto: () => [`${v.feladatSzam}. feladat`, f.cim, jel(f.id, 130)], jatek: () => [`${v.kor}. kör`, f.cim, jel(f.id, 130)], fordulo: () => ['Fordulóállás', f.cim], allas: () => ['Összesített állás', `${v.feladatSzam} feladat után`], vege: () => ['Eredményhirdetés', 'Lássuk a dobogót!'] }[v.fazis]?.();
   if (felirat) fuggony(...felirat.slice(0, 2), felirat[2], csere); else atmenet(csere);
 }

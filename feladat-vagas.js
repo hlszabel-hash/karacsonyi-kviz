@@ -17,6 +17,22 @@
     return `<defs><clipPath id="k"><path d="${kor(a)}"/></clipPath><linearGradient id="vf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".4"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0a0f32" stop-opacity=".35"/></linearGradient></defs><path d="${kor(a)}" transform="translate(5 9)" fill="#0a0f32" opacity=".28"/><path d="${kor(a)}" fill="${szin}" stroke="#17261f" stroke-width="3" stroke-linejoin="round"/><g clip-path="url(#k)">${DISZ[a.nev] || ''}<path d="M0 0h360v330H0z" fill="url(#vf)"/></g>` +
       vonalak.map((x, i) => `<g fill="none" stroke-linecap="round" stroke-linejoin="round"${animal ? ` class="huzodik" style="--i:${i}"` : ''}><path pathLength="1" d="${ut(x.p)}" stroke="#10132f" stroke-width="8"/><path pathLength="1" d="${ut(x.p)}" stroke="${x.szin}" stroke-width="4.500"/></g>`).join('');
   }
+  // Egy jó megoldás: a legrövidebb egyenes, ami pontosan két egyforma darabra vág.
+  const JO = new Map();
+  function joVagas(a) {
+    if (JO.has(a.nev)) return JO.get(a.nev);
+    const p = a.pontok, bent = []; let jo = null;
+    for (let y = 2; y < 330; y += 4) for (let x = 2; x < 360; x += 4) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; if (c) bent.push([x, y]); }
+    for (let f = 0; f < 180; f += 5) {
+      const nx = Math.cos(f * Math.PI / 180), ny = Math.sin(f * Math.PI / 180), v = bent.map((q) => q[0] * nx + q[1] * ny).sort((x, y) => x - y), d = (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2 + 0.013, m = [];
+      p.forEach((q, i) => { const w = p[(i + 1) % p.length], e = q[0] * nx + q[1] * ny - d, g = w[0] * nx + w[1] * ny - d; if (e * g < 0) { const t = e / (e - g); m.push([q[0] + (w[0] - q[0]) * t, q[1] + (w[1] - q[1]) * t]); } });
+      if (m.length !== 2) continue; const h_ = Math.hypot(m[0][0] - m[1][0], m[0][1] - m[1][1]); if (!jo || h_ < jo.h_) jo = { h_, m };
+    }
+    if (jo) { const [q, w] = jo.m, ux = (w[0] - q[0]) / jo.h_ * 16, uy = (w[1] - q[1]) / jo.h_ * 16; jo = [[q[0] - ux, q[1] - uy], [w[0] + ux, w[1] + uy]]; }
+    JO.set(a.nev, jo); return jo;
+  }
+  const joVonal = (a) => { const j = joVagas(a); return j ? `<g fill="none" stroke-linecap="round" class="jomeret"><path d="${ut(j)}" stroke="#10132f" stroke-width="7"/><path d="${ut(j)}" stroke="#ffcd4a" stroke-width="3.400" stroke-dasharray="9 8"/></g>` : ''; };
+  const jelkulcs = () => h('p', { class: 'jelkulcs feher' }, h('i'), 'A szaggatott vonal egy tökéletes vágás.');
   const lap = () => svg('', { viewBox: '0 0 350 320', class: 'szinpad', style: 'background:#dfe4fb' });
   const szaz = (x) => x.toLocaleString('hu-HU', { maximumFractionDigits: 1 }) + '%';
   const arany = (e) => `${szaz(e.resz)} és ${szaz(100 - e.resz)}`;
@@ -30,11 +46,11 @@
     },
     eredmeny(el, ctx) {
       const s = lap(); s.style.cssText += ';border-radius:26px;flex:none;height:auto;aspect-ratio:35/32';
-      s.innerHTML = rajz(ctx.adat, ctx.ertek ? vonal(ctx) : [], true);
-      el.append(h('p', {}, ctx.eredmeny ? ['Így vágtad ketté: ', h('b', {}, arany(ctx.eredmeny))] : 'Ebben a körben nem vágtad ketté.'), s);
+      s.innerHTML = rajz(ctx.adat, ctx.ertek ? vonal(ctx) : [], true) + joVonal(ctx.adat);
+      el.append(h('p', {}, ctx.eredmeny ? ['Így vágtad ketté: ', h('b', {}, arany(ctx.eredmeny))] : 'Ebben a körben nem vágtad ketté.'), s, jelkulcs());
     },
     vetit(el, ctx) { const s = lap(); s.innerHTML = rajz(ctx.adat, []); el.append(s); },
-    vetitEredmeny(el, ctx) { const s = lap(); s.innerHTML = rajz(ctx.adat, ctx.tippek.filter((t) => t.ertek).flatMap(vonal), true); el.append(s); },
+    vetitEredmeny(el, ctx) { const s = lap(); s.innerHTML = rajz(ctx.adat, ctx.tippek.filter((t) => t.ertek).flatMap(vonal), true) + joVonal(ctx.adat); el.append(s); },
     cim: () => 'Így vágtátok ketté',
     reszlet: arany,
   };

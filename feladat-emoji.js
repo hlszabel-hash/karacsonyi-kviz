@@ -12,9 +12,9 @@ FELADAT.emoji = {
     } }, h('p', { class: 'emojik' }, this.sorba(ctx.adat.jelek)), h('h2', {}, `Melyik ${ctx.adat.fajta.toLowerCase()} ez?`), mezo, hiba, gomb, h('button', { class: 'mellek', type: 'button', onclick: () => ctx.kesz({ felad: true }) }, 'Feladom')));
   },
   sorba: (s) => [...new Intl.Segmenter('hu', { granularity: 'grapheme' }).segment(s)].map((x, i) => h('span', { style: `--i:${i}` }, x.segment)),
-  eredmeny(el, ctx) { el.append(h('p', { class: 'emojik' }, this.sorba(ctx.adat.jelek)), h('p', {}, 'A megfejtés: ', h('b', {}, ctx.megoldas.cim), h('br'), ctx.eredmeny?.jo ? `Kitaláltad, ${ctx.eredmeny.mp.toLocaleString('hu-HU')} másodperc alatt.` : 'Ezt most nem találtad ki.')); },
-  vetit(el, ctx) { el.append(h('div', { class: 'vkozep', style: 'align-items:center;text-align:center' }, h('p', { class: 'emojik oriasi' }, this.sorba(ctx.adat.jelek)), h('p', {}, `Melyik ${ctx.adat.fajta.toLowerCase()} ez? Írd be a telefonodon!`))); },
-  vetitEredmeny(el, ctx) { el.append(h('div', { class: 'vkozep', style: 'align-items:center;text-align:center' }, h('p', { class: 'emojik oriasi' }, this.sorba(ctx.adat.jelek)), h('h2', { style: 'font-size:clamp(40px,4.6vw,76px)' }, ctx.megoldas.cim), h('p', {}, `${ctx.tippek.filter((t) => t.eredmeny?.jo).length} játékos találta ki.`))); },
+  eredmeny(el, ctx) { el.append(h('p', { class: 'emojik' }, this.sorba(ctx.adat.jelek)), h('div', {}, h('p', { class: 'kis' }, 'A megfejtés:'), h('h2', { class: 'megfejtes' }, ctx.megoldas.cim)), h('p', {}, ctx.eredmeny?.jo ? `Kitaláltad, ${ctx.eredmeny.mp.toLocaleString('hu-HU')} másodperc alatt.` : 'Ezt most nem találtad ki.')); },
+  vetit(el, ctx) { el.append(h('div', { class: 'vkozep', style: 'align-items:center;text-align:center' }, h('p', { class: 'emojik oriasi', style: `--n:${this.sorba(ctx.adat.jelek).length}` }, this.sorba(ctx.adat.jelek)), h('p', {}, `Melyik ${ctx.adat.fajta.toLowerCase()} ez? Írd be a telefonodon!`))); },
+  vetitEredmeny(el, ctx) { el.append(h('div', { class: 'vkozep', style: 'align-items:center;text-align:center' }, h('p', { class: 'emojik oriasi', style: `--n:${this.sorba(ctx.adat.jelek).length}` }, this.sorba(ctx.adat.jelek)), h('h2', { style: 'font-size:clamp(40px,4.6vw,76px)' }, ctx.megoldas.cim), h('p', {}, `${ctx.tippek.filter((t) => t.eredmeny?.jo).length} játékos találta ki.`))); },
   cim: () => 'Ez volt a megfejtés',
   reszlet: (e) => e.jo ? `${e.mp.toLocaleString('hu-HU')} mp` : 'nem találta ki',
 };
