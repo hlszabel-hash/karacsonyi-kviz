@@ -90,7 +90,7 @@ function rajz(v) {
   takarit();
   const e = v.en, z = v.en.eredmeny;
   if (v.fazis === 'varo') lap(true, avatarKep(e, 190), h('h2', {}, `Szia, ${e.nev}!`), h('p', {}, 'Bent vagy. Mindjárt kezdünk, addig nézd a kivetítőt.'), h('button', { class: 'mellek', style: 'align-self:flex-start', onclick: () => atoltozik(e) }, 'Átöltözöm'));
-  else if (v.fazis === 'bevezeto') lap(true, jel(v.feladat.id, 84), h('p', { class: 'kis' }, `${v.feladatSzam}. feladat, ${v.feladat.korDb} kör`), h('h1', {}, v.feladat.cim), h('p', {}, v.feladat.leiras), e.levonas ? h('span', { class: 'jelzes' }, `Nehezítés: -${e.levonas}% pont`) : '');
+  else if (v.fazis === 'bevezeto') lap(true, jel(v.feladat.id, 84), h('p', { class: 'kis' }, `${v.feladatSzam}. feladat, ${v.feladat.korDb} kör`), h('h1', {}, v.feladat.cim), h('p', {}, v.feladat.leiras), h('span', { class: 'jelzes', style: e.levonas ? '' : 'visibility:hidden' }, `Nehezítés: -${e.levonas}% pont`)); // a helye mindig megvan, így nem csúszik el semmi
   else if (v.fazis === 'jatek' && e.kesz) lap(true, h('h2', {}, 'Megvan a tipped!'), h('p', {}, 'Várjuk a többieket.'));
   else if (v.fazis === 'jatek') jatekRajz(v);
   else if (v.fazis === 'eredmeny') {
@@ -112,7 +112,7 @@ async function frissit() {
     if (szakadt > 2) uzen(''); szakadt = 0;
     if (elozo === 'oltozo' && v.fazis === 'varo') return; // öltözés közben ne ugorjon el az oldal
     const k = v.kulcs + (v.en.kesz ? 'k' : '') + (v.fazis === 'bevezeto' ? '/' + v.en.levonas : '');
-    if (k !== elozo) { elozo = k; rajz(v); } else if (v.fazis === 'jatek') ora?.allit(v.maradt);
+    if (k !== elozo) { const helyben = v.fazis === 'bevezeto' && String(elozo).startsWith(v.kulcs + '/'); elozo = k; rajz(v); if (helyben) document.querySelector('.lap')?.classList.add('helyben'); } else if (v.fazis === 'jatek') ora?.allit(v.maradt);
   } catch (e) {
     if (e.kod === 401 || e.kod === 404) { token = null; emlek.set({}); if (e.kod === 401) belepo(); else { kod = ''; kodLap(); } uzen(e.message); }
     else if (++szakadt > 2) uzen('Megszakadt a kapcsolat, próbálom újra…', true);

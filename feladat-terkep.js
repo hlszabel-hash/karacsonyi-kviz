@@ -1,7 +1,10 @@
 (() => {
-  const utca = (a) => h('div', { class: 'utca' }, h('iframe', {
+  // Az utcakép csak a beúszás után kezd töltődni, és készen, áttűnve jelenik meg, így nem akasztja meg a mozgást.
+  const BEUSZIK = 420;
+  const utca = (a) => { const d = h('div', { class: 'utca' }); setTimeout(() => { if (!d.isConnected) return; const k = keret(a), be = () => k.classList.add('kesz'); k.addEventListener('load', () => setTimeout(be, 250)); setTimeout(be, 5000); d.append(k); }, nyugodt() ? 0 : BEUSZIK); return d; };
+  const keret = (a) => h('iframe', {
     src: `https://maps.google.com/maps?layer=c&cbll=${a.lat},${a.lng}&cbp=12,${a.irany},0,0,0&hl=hu&output=svembed`,
-    title: 'Utcakép', allow: 'accelerometer; gyroscope', allowfullscreen: false }));
+    title: 'Utcakép', allow: 'accelerometer; gyroscope', allowfullscreen: false });
   function terkep(el, tul) {
     const t = L.map(el, { center: [30, 10], zoom: 1, minZoom: 1, maxZoom: 18, worldCopyJump: true, zoomSnap: 0.5, ...tul });
     t.attributionControl.setPrefix('Leaflet');
@@ -47,8 +50,13 @@
   FELADAT.terkep = {
     // Az utcakép tölti ki a képernyőt, a térkép kicsiben a jobb felső sarokban van. Koppintásra kinyílik.
     jatek(el, lab, ctx) {
+      el.append(utca(ctx.adat)); lab.append(h('button', { class: 'fo', disabled: true }, 'Tippelek a térképen'));
+      let bent = null, el_ = true; const ido = setTimeout(() => { if (el_) bent = this.terkepes(el, lab, ctx); }, nyugodt() ? 0 : BEUSZIK);
+      return { destroy: () => { el_ = false; clearTimeout(ido); bent?.destroy(); } };
+    },
+    terkepes(el, lab, ctx) {
       const m = h('div', { class: 'terkep' }), felirat = h('span', {}), doboz = h('div', { class: 'terkepdoboz' }, m, h('button', { class: 'kinyit', 'aria-label': 'Térkép megnyitása', onclick: () => valt(true) }, felirat));
-      el.append(utca(ctx.adat), doboz);
+      el.append(doboz);
       const t = terkep(m, { zoomControl: false });
       let tipp = ctx.ertek, jel, nyitva = false;
       const nyit = h('button', { class: 'fo', onclick: () => valt(true) }, 'Tippelek a térképen'), kesz = h('button', { class: 'fo', onclick: () => ctx.kesz(tipp) }, 'Ez a tippem');
