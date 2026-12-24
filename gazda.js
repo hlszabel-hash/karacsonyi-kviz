@@ -123,16 +123,17 @@ const ujra = () => h('button', { class: 'mellek', onclick: (e) => { // két katt
 function keret(cim, jobb, ter, ...lab) {
   app.append(h('div', { class: 'v' }, h('div', { class: 'vfej' }, h('h1', {}, cim), jobb), h('div', { class: 'vter' }, ter), h('div', { class: 'vlab' }, ...lab)));
 }
+// Az emberek egymás alatt úsznak be, a sávjuk és a pontjuk közben nő fel.
 const savok = (l) => { const max = Math.max(1, ...l.map((j) => j.pont));
   const cs = l.map((j) => h('div', { class: 'cs', style: `width:0;background:${SZINEK[j.szin]}` }));
-  requestAnimationFrame(() => requestAnimationFrame(() => cs.forEach((c, i) => { c.style.width = 82 * l[i].pont / max + '%'; })));
-  return h('div', { class: 'savok' }, l.map((j, i) => h('div', { class: 'sav' }, h('span', { class: 'szam' }, j.hely + '.'), h('span', { class: 'nev' }, avatarKep(j, 40), j.nev), h('div', { class: 'vg' }, cs[i], h('span', { class: 'szam' }, j.pont))))); };
+  requestAnimationFrame(() => requestAnimationFrame(() => cs.forEach((c, i) => { c.style.transitionDelay = 250 + i * 260 + 'ms'; c.style.width = 82 * l[i].pont / max + '%'; })));
+  return h('div', { class: 'savok' }, l.map((j, i) => h('div', { class: 'sav' + (j.hely === 1 && j.pont ? ' elso' : ''), style: `--i:${i}` }, h('span', { class: 'szam' }, j.hely + '.'), h('span', { class: 'nev' }, avatarKep(j, 40), j.nev), h('div', { class: 'vg' }, cs[i], porog(h('span', { class: 'szam' }), j.pont, 250 + i * 260))))); };
 
 
 function varo() {
   const link = new URL('./?kod=' + kod, location.href).href, qr = h('div', { class: 'qr' }), lancs = h('div', { class: 'lancs' }), indit = foGomb('Kezdjük!');
   const q = qrcode(0, 'M'); q.addData(link); q.make(); qr.innerHTML = q.createSvgTag({ scalable: true, margin: 0 });
-  app.append(h('div', { class: 'v' }, h('div', { class: 'vfej' }, h('h1', {}, v.kviz)), h('div', { class: 'vter' }, h('div', { class: 'varo' }, qr, h('div', {}, h('p', {}, 'Olvasd be a kódot a telefonoddal, vagy írd be itt:'), h('p', { class: 'cimsor' }, link.replace(/^https?:\/\//, '').replace(/\?.*/, '')), h('p', { class: 'nagykod szam' }, kodIro(kod)), lancs))),
+  app.append(h('div', { class: 'v' }, h('div', { class: 'vfej' }, h('h1', {}, v.kviz), h('span', { class: 'kis' }, 'Szobakód: ', h('b', { class: 'szam szobakod' }, kodIro(kod)))), h('div', { class: 'vter' }, h('div', { class: 'varo' }, qr, h('div', {}, h('h2', { class: 'olvasd' }, 'Olvasd be a QR-kódot a telefonoddal!'), lancs))),
     h('div', { class: 'vlab' }, h('button', { class: 'mellek', onclick: pult }, 'Vissza a kvízekhez'), h('span', { class: 'kis hely' }, 'Ha ki akarsz venni valakit, kattints rá.'), indit)));
   let nevek = '';
   elo = () => {
@@ -148,12 +149,22 @@ function rajz() {
   else if (v.fazis === 'bevezeto') {
     const n = h('div', { class: 'uveg nehez' }), ik = h('div', { class: 'bevikon uveg' }, jel(f.id, 90));
     keret('', h('span', { class: 'kis' }, `${v.feladatSzam}. feladat, összesen ${v.feladatDb}`), h('div', { class: 'bev' }, h('div', { class: 'szoveg' }, ik, h('h2', {}, f.cim), h('p', {}, f.leiras), h('p', { class: 'kis' }, `${f.korDb} kör, körönként legfeljebb 100 pont.`)), n), ujra(), h('span', { class: 'hely' }), foGomb('Kezdjük'));
-    let volt = '';
+    let volt = '', km = {}; const terkepes = f.id === 'terkep';
+    const kor = async (mit, adat = {}) => { try { km = (await ker(mit, { token, kod, ...adat }, SEGIT)).km; if (n.isConnected) elo(); } catch (x) { uzen(hibaSzoveg(x)); } };
+    // A két beállítás ugyanabba a mezőbe ír, ezért sorban mennek.
+    let sorban = Promise.resolve(); const sorba = (fn) => { sorban = sorban.then(fn); };
+    const korValaszto = (ertek, kinek, nev) => h('select', { class: 'korv', 'aria-label': nev, onchange: (e) => { const x = Number(e.target.value); for (const i of kinek) km[i] = x; volt = ''; elo(); sorba(() => kor('allit', { kinek, km: x })); } },
+      ertek === null && h('option', { value: '', selected: true, disabled: true }, 'Válassz'), [0, 500, 1000, 2000, 3000, 5000].map((x) => h('option', { value: x, selected: x === ertek }, x ? x.toLocaleString('hu-HU') + ' km' : 'Nincs')));
+    if (terkepes) kor('lista');
     elo = () => {
-      const m = JSON.stringify(v.jatekosok.map((j) => [j.id, j.levonas])); if (m === volt) return; volt = m;
-      const allit = (j, x) => { j.levonas = Math.max(0, Math.min(90, j.levonas + x)); elo(); parancs('nehezites', { id: j.id, szazalek: j.levonas }); };
-      n.replaceChildren(h('h3', {}, 'Nehezítés'), h('p', { class: 'kis' }, 'Ennyivel kevesebb pontot kap ebben a feladatban, mindegyik körben.'), ...v.jatekosok.map((j) => h('div', { class: 'sor' }, avatarKep(j, 40), h('span', { class: 'nev' }, j.nev),
-        h('button', { class: 'gombocska', disabled: !j.levonas, 'aria-label': j.nev + ': kisebb nehezítés', onclick: () => allit(j, -10) }, '−'), h('span', { class: 'ertek szam' }, j.levonas ? `-${j.levonas}%` : '0%'), h('button', { class: 'gombocska', 'aria-label': j.nev + ': nagyobb nehezítés', onclick: () => allit(j, 10) }, '+'))));
+      const m = JSON.stringify([v.jatekosok.map((j) => [j.id, j.levonas]), km]); if (m === volt) return; volt = m;
+      const allit = (j, x) => { j.levonas = Math.max(0, Math.min(90, j.levonas + x)); elo(); const sz = j.levonas; sorba(() => parancs('nehezites', { id: j.id, szazalek: sz })); };
+      const mind = v.jatekosok.map((j) => j.id), azonos = new Set(mind.map((i) => km[i] ?? 0)).size === 1;
+      n.classList.toggle('ket', terkepes);
+      n.replaceChildren(h('h3', {}, terkepes ? 'Segítség és nehezítés' : 'Nehezítés'), h('p', { class: 'kis' }, terkepes ? 'A kör a játékos térképén mutatja, hol belül vagyunk: minél kisebb, annál könnyebb. A százalékkal kevesebb pontot kap mindegyik körben.' : 'Ennyivel kevesebb pontot kap ebben a feladatban, mindegyik körben.'),
+        terkepes ? h('div', { class: 'sor' }, h('b', { class: 'nev' }, 'Kör mindenkinek'), korValaszto(azonos ? km[mind[0]] ?? 0 : null, mind, 'Mindenki segítsége'), h('span', { class: 'helyki' })) : '',
+        ...v.jatekosok.map((j) => h('div', { class: 'sor' }, avatarKep(j, 40), h('span', { class: 'nev' }, j.nev), terkepes && korValaszto(km[j.id] ?? 0, [j.id], j.nev + ' segítsége'),
+          h('button', { class: 'gombocska', disabled: !j.levonas, 'aria-label': j.nev + ': kisebb nehezítés', onclick: () => allit(j, -10) }, '−'), h('span', { class: 'ertek szam' }, j.levonas ? `-${j.levonas}%` : '0%'), h('button', { class: 'gombocska', 'aria-label': j.nev + ': nagyobb nehezítés', onclick: () => allit(j, 10) }, '+'))));
     };
   }
   else if (v.fazis === 'jatek') {
@@ -164,8 +175,9 @@ function rajz() {
       kesz.textContent = `Kész: ${v.letszam - var_.length}/${v.letszam}` + (var_.length && var_.length <= 4 ? `. Még gondolkodik: ${nevsor(var_)}` : ''); };
   } else if (v.fazis === 'eredmeny') {
     const ter = h('div', { class: 'vfo' });
-    const oldal = h('div', { class: 'voldal uveg' }, v.tippek.map((t) => h('div', { class: 'sor' }, avatarKep(t, 44), h('span', { class: 'nev' }, t.nev, h('br'), h('span', { class: 'kis' }, t.eredmeny ? [m.reszlet(t.eredmeny), t.eredmeny.levonas && `-${t.eredmeny.levonas}%`].filter(Boolean).join(', ') : 'nincs tipp')), h('b', { class: 'szam' }, t.eredmeny?.pont ?? 0))));
+    const oldal = h('div', { class: 'voldal uveg' + (m.kesik ? ' kesve' : '') }, v.tippek.map((t) => h('div', { class: 'sor' }, avatarKep(t, 44), h('span', { class: 'nev' }, t.nev, h('br'), h('span', { class: 'kis' }, t.eredmeny ? [m.reszlet(t.eredmeny), t.eredmeny.levonas && `-${t.eredmeny.levonas}%`].filter(Boolean).join(', ') : 'nincs tipp')), h('b', { class: 'szam' }, t.eredmeny?.pont ?? 0))));
     const kulso = h('div', { style: 'display:flex;width:100%;min-height:0;gap:22px' }, ter, oldal);
+    if (m.kesik) app.style.setProperty('--kesik', m.kesik(v.tippek) + 'ms'); else app.style.removeProperty('--kesik');
     keret(m.cim(v.megoldas, v.adat), h('span', { class: 'kis' }, `${v.kor}/${f.korDb}. kör`), kulso, h('span', { class: 'hely' }), foGomb(v.kor < f.korDb ? 'Következő kör' : 'Kié az édesség?'));
     futo = m.vetitEredmeny(ter, { adat: v.adat, megoldas: v.megoldas, tippek: v.tippek });
   } else if (v.fazis === 'fordulo') {

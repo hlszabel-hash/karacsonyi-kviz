@@ -48,8 +48,8 @@ function svg(kod, tul = {}) { // csak saját, beégetett rajzokhoz
   e.innerHTML = kod;
   return e;
 }
-const ker = async (mit, adat = {}) => {
-  const v = await fetch(SZERVER, { method: 'POST', body: JSON.stringify({ ...adat, mit }) });
+const ker = async (mit, adat = {}, hova = SZERVER) => {
+  const v = await fetch(hova, { method: 'POST', body: JSON.stringify({ ...adat, mit }) });
   const o = await v.json();
   if (!v.ok) throw Object.assign(new Error(o.hiba || 'Hiba történt.'), { kod: v.status });
   return o;
@@ -67,6 +67,14 @@ class Ora { // a szervertől kapott hátralévő időt pörgeti tovább
   allit(ms) { this.vege = performance.now() + ms; this.rajz(); }
   rajz() { const m = Math.max(0, (this.vege ?? 0) - performance.now()); this.el.textContent = oraIro(m); this.el.classList.toggle('keves', m < 10000); }
   destroy() { clearInterval(this.id); }
+}
+const nyugodt = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Felpörgeti a számot a végértékig.
+function porog(el, veg, kesleltet = 0) {
+  if (nyugodt() || !veg) { el.textContent = veg; return el; }
+  el.textContent = 0; const kezd = performance.now() + kesleltet;
+  (function lep(t) { const a = Math.max(0, Math.min(1, (t - kezd) / 900)); el.textContent = Math.round(veg * (1 - (1 - a) ** 3)); if (a < 1) requestAnimationFrame(lep); })(performance.now());
+  return el;
 }
 const nevsor = (l) => l.length < 2 ? (l[0] ?? '') : l.slice(0, -1).join(', ') + ' és ' + l.at(-1);
 const hsl = (c) => `hsl(${c.h} ${c.s}% ${c.l}%)`;

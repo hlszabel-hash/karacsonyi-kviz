@@ -75,7 +75,7 @@ function jatekRajz(v) {
   app.append(h('div', { class: 'jatek' }, h('div', { class: 'fej' }, avatarKep(v.en, 36), h('b', {}, `${v.feladat.cim} ${v.kor}/${v.feladat.korDb}`), ora?.el ?? ''), ter, lab));
   let ido, varakozo = Promise.resolve();
   const kuld = (ertek, k) => { const p = varakozo.then(() => ker('tipp', { kod, token, kulcs: v.kulcs, ertek, kesz: k })); varakozo = p.catch(() => {}); return p; };
-  const ctx = { adat: v.adat, ertek: v.en.ertek, szin: v.en.szin, eltelt: v.eltelt,
+  const ctx = { mag: v.kod + '/' + v.kor, segit: () => ker('enyem', { kod, token }, SEGIT), adat: v.adat, ertek: v.en.ertek, szin: v.en.szin, eltelt: v.eltelt,
     piszkozat: (e) => { clearTimeout(ido); ido = setTimeout(() => kuld(e, false).catch(() => {}), 300); },
     kesz: async (e, visszaadja) => {
       clearTimeout(ido);
@@ -95,7 +95,7 @@ function rajz(v) {
   else if (v.fazis === 'eredmeny') {
     const d = h('div', { style: 'display:contents' });
     lap(false, h('div', {}, h('p', { class: 'nagypont szam' }, z?.pont ?? 0), h('p', {}, `pont ebben a körben. Összesen ${e.pont}, most ${e.hely}. vagy.`), z?.levonas ? h('span', { class: 'jelzes', style: 'display:inline-block;margin-top:10px' }, `${z.nyers} pont lett volna, a nehezítés -${z.levonas}%`) : ''), d);
-    futo = FELADAT[v.feladat.id].eredmeny(d, { adat: v.adat, megoldas: v.megoldas, ertek: e.ertek, eredmeny: z, szin: e.szin, nev: e.nev });
+    futo = FELADAT[v.feladat.id].eredmeny(d, { adat: v.adat, megoldas: v.megoldas, ertek: e.ertek, eredmeny: z, szin: e.szin, nev: e.nev, avatar: e.avatar });
   } else if (v.fazis === 'fordulo') {
     const nyert = v.gyoztesek.some((g) => g.id === e.id), l = [...v.rangsor].sort((a, b) => a.feladatHely - b.feladatHely);
     lap(false, h('div', { class: 'dij' }, h('p', { class: 'kis' }, v.gyoztesek.length > 1 ? `Holtverseny: ${v.feladat.cim}` : v.feladat.cim), h('h2', {}, nyert ? (v.gyoztesek.length > 1 ? `Tiétek az édesség: ${nevsor(v.gyoztesek.map((g) => g.nev))}` : 'Tiéd az édesség!') : v.gyoztesek.length ? `Az édesség: ${nevsor(v.gyoztesek.map((g) => g.nev))}` : 'Most senki sem szerzett pontot'),
