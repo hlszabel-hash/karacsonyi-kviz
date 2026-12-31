@@ -7,43 +7,14 @@ const mozgas = () => document.documentElement.classList.toggle('nyugodt', !beall
 const beallit = (k, x) => { beall[k] = x; mozgas(); localStorage.setItem('kviz-beall', JSON.stringify(beall)); };
 const hibaSzoveg = (x) => (x.kod ? x.message : NINCS_NET);
 function takarit() { futo?.destroy?.(); ora?.destroy(); futo = ora = null; elo = () => {}; app.replaceChildren(); window.scrollTo(0, 0); }
-function kijelentkezve() { token = null; localStorage.removeItem('kviz-gazda'); belepes(); }
+function ujAzonosito() { token = null; localStorage.removeItem('kviz-gazda'); belepes(); }
 
-// ---- belépés ----
-// Üveglencse: a lap szélén a háttér megtörik, mint vastag üvegben. Csak Chromiumban megy, máshol sima üveg marad.
-function lencse(el) {
-  if (!window.chrome || matchMedia('(prefers-reduced-transparency:reduce)').matches) return;
-  const sz = Math.round(el.offsetWidth), m = Math.round(el.offsetHeight), r = 44, perem = 40;
-  const c = h('canvas', { width: sz, height: m }), g = c.getContext('2d'), k = g.createImageData(sz, m);
-  for (let y = 0; y < m; y++) for (let x = 0; x < sz; x++) {
-    const qx = Math.max(r - x, x - (sz - r), 0), qy = Math.max(r - y, y - (m - r), 0), i = (y * sz + x) * 4;
-    let nx = 0, ny = 0, d;
-    if (qx && qy) { const t = Math.hypot(qx, qy); d = r - t; nx = (x < r ? 1 : -1) * qx / t; ny = (y < r ? 1 : -1) * qy / t; }
-    else { const o = [x, sz - 1 - x, y, m - 1 - y]; d = Math.min(...o); [nx, ny] = [[1, 0], [-1, 0], [0, 1], [0, -1]][o.indexOf(d)]; }
-    const e = d < perem ? (1 - Math.max(0, d) / perem) ** 2 : 0;
-    k.data[i] = 128 + 127 * nx * e; k.data[i + 1] = 128 + 127 * ny * e; k.data[i + 2] = 128; k.data[i + 3] = 255;
-  }
-  g.putImageData(k, 0, 0); document.getElementById('lencseszuro')?.remove();
-  const f = svg('<filter id="lencse" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage href="' + c.toDataURL() + '" x="0" y="0" width="' + sz + '" height="' + m + '" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="110" xChannelSelector="R" yChannelSelector="G"/></filter>', { id: 'lencseszuro', width: 0, height: 0, style: 'position:absolute' });
-  document.body.append(f); el.style.backdropFilter = 'url(#lencse) blur(5px) saturate(1.5)';
-}
-const FORMAK = [['terkep', 230, 9, 10, 60, 50, 17], ['kor', 330, 58, 4, -70, 60, 23], ['szog', 210, 78, 56, -60, -60, 19], ['szin', 260, 20, 58, 80, -40, 21], ['dal', 170, 46, 70, 50, -50, 16], ['tiz', 150, 4, 74, 50, -60, 18], ['ritka', 170, 86, 14, -50, 60, 20], ['darab', 180, 33, 6, 40, 70, 22]];
+// ---- indulás ----
+// Nincs jelszó: a gép magától kap egy azonosítót a szervertől.
 async function belepes() {
   takarit(); elozo = 'belepes';
-  let van = true;
-  try { van = (await ker('gazda-van')).van; } catch (x) { uzen(hibaSzoveg(x)); }
-  const nev = h('input', { class: 'mezo', name: 'username', type: 'text', autocomplete: 'username', autocapitalize: 'off', maxlength: 30, required: true });
-  const jelszo = h('input', { class: 'mezo', name: 'password', type: 'password', autocomplete: van ? 'current-password' : 'new-password', minlength: van ? null : 8, maxlength: 200, required: true });
-  const gomb = h('button', { class: 'fo', type: 'submit' }, van ? 'Belépek' : 'Létrehozom');
-  const lap = h('div', { class: 'lencse' }, h('h1', {}, van ? 'Szia, házigazda!' : 'Válassz jelszót'), h('form', { class: 'belepo', onsubmit: async (e) => {
-    e.preventDefault(); gomb.disabled = true;
-    try { token = (await ker(van ? 'belepes' : 'regisztral', { nev: nev.value, jelszo: jelszo.value })).token; localStorage.setItem('kviz-gazda', token); uzen(''); kod ? frissit() : pult(); }
-    catch (x) { uzen(hibaSzoveg(x)); if (x.kod === 409) belepes(); }
-    gomb.disabled = false;
-  } }, h('p', {}, van ? 'Lépj be, válassz egy kvízt, és indulhat a játék.' : 'Te vagy itt az első, ezért te leszel a házigazda. Ezzel a névvel és jelszóval lépsz be legközelebb is.'),
-    h('label', {}, 'Felhasználónév', nev), h('label', {}, van ? 'Jelszó' : 'Jelszó (legalább 8 karakter)', jelszo), gomb));
-  app.replaceChildren(h('div', { class: 'belepteto' }, h('div', { class: 'formak' }, FORMAK.map(([id, m, x, y, dx, dy, t]) => { const j = jel(id, m); j.style.cssText = `left:${x}%;top:${y}%;--dx:${dx}px;--dy:${dy}px;--t:${t}s;margin-left:${-m / 4}px`; return j; })), lap));
-  lencse(lap); document.fonts?.ready.then(() => lap.isConnected && lencse(lap));
+  try { token = (await ker('vendeg', {}, SEGIT)).token; localStorage.setItem('kviz-gazda', token); uzen(''); kod ? frissit() : pult(); }
+  catch (x) { uzen(hibaSzoveg(x)); app.replaceChildren(h('div', { class: 'belepteto' }, h('button', { class: 'fo', onclick: belepes }, 'Próbáld újra'))); }
 }
 
 // ---- kvízek ----
@@ -64,9 +35,9 @@ const pultFej = (cim, vissza, ...gombok) => h('header', {}, vissza && h('button'
 const nyit = async (kviz, l) => { try { kod = (await ker('szoba-uj', { token, kviz, feladatok: l })).kod; history.replaceState(null, '', '#' + kod); elozo = ''; frissit(); } catch (x) { uzen(hibaSzoveg(x)); } };
 async function pult() {
   kod = ''; v = null; history.replaceState(null, '', location.pathname); takarit(); elozo = 'pult';
-  let p; try { p = await ker('pult', { token }); } catch (x) { if (x.kod === 401) return kijelentkezve(); uzen(hibaSzoveg(x)); return; }
+  let p; try { p = await ker('pult', { token }); } catch (x) { if (x.kod === 401) return ujAzonosito(); uzen(hibaSzoveg(x)); return; }
   const mind = [{ ...NAGY, feladatok: p.feladatok.map((f) => f.id) }, ...p.kvizek];
-  app.replaceChildren(h('div', { class: 'pult' }, pultFej('Kvízek', null, h('button', { class: 'mellek', onclick: async () => { await ker('kilep', { token }).catch(() => {}); kijelentkezve(); } }, 'Kilépek')),
+  app.replaceChildren(h('div', { class: 'pult' }, pultFej('Kvízek'),
     h('div', { class: 'kvizracs' }, mind.map((k, i) => h('button', { class: 'kviz' + (i ? '' : ' nagy'), style: '--i:' + i, onclick: () => atmenet(() => kvizLap(k, p)) }, borito(k), h('b', {}, k.nev), h('span', {}, leirKviz(k)))),
       h('button', { class: 'kviz uj', style: '--i:' + mind.length, onclick: () => atmenet(() => keszito(null, p)) }, h('span', { class: 'plusz' }, '+'), h('div', {}, h('b', {}, 'Új kvíz'), h('br'), h('span', {}, 'Válogass feladatokat, írj saját kérdéseket')))),
     p.szobak.length > 0 && h('section', {}, h('h2', {}, 'Nyitott szobák'), h('div', { class: 'uveg lista' }, p.szobak.map((s) => h('div', { class: 'sor' }, h('b', { class: 'szam' }, kodIro(s.kod)), h('span', { class: 'nev kis' }, (s.nev ? s.nev + ', ' : '') + s.letszam + ' játékos, ' + (FAZIS[s.fazis] || 'folyamatban')),
@@ -279,7 +250,7 @@ async function frissit() {
   if (fut || !token || !kod) return; fut = true;
   try { fogad(await ker('vetito', { token, kod })); if (szakadt > 2) uzen(''); szakadt = 0; }
   catch (e) {
-    if (e.kod === 401) kijelentkezve();
+    if (e.kod === 401) ujAzonosito();
     else if (e.kod === 404 || e.kod === 400) { await pult(); uzen(e.message); }
     else if (++szakadt > 2) uzen('Megszakadt a kapcsolat, próbálom újra…', true);
   } finally { fut = false; }
