@@ -2,8 +2,7 @@
 
 Kvízek, amiket mindenki a telefonjáról játszik. A weboldal a GitHub Pagesen fut, a szobákat és a pontokat egy Supabase-függvény kezeli.
 
-- `index.html`: a játékosok oldala (kód, becenév, avatar, feladatok)
-- `gazda.html`: a kvízek menüje, a kvízkészítő és a kivetítő
+- `index.html`: az egyetlen oldal; alapból csatlakozás a játékhoz (`jatekos.js`), a „Kvízt indítok” után (`?inditas`) kvízek, kvízkészítő és kivetítő (`gazda.js`)
 - `feladat-*.js`: a feladatok képernyői
 - `avatar.js`: az avatarok és kiegészítők
 

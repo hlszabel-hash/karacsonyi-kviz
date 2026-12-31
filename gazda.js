@@ -34,10 +34,10 @@ const leirKviz = (k) => [k.feladatok.length && k.feladatok.length + ' feladat', 
 const pultFej = (cim, vissza, ...gombok) => h('header', {}, vissza && h('button', { class: 'mellek', onclick: vissza }, 'Vissza'), h('h1', {}, cim), gombok);
 const nyit = async (kviz, l) => { try { kod = (await ker('szoba-uj', { token, kviz, feladatok: l })).kod; history.replaceState(null, '', '#' + kod); elozo = ''; frissit(); } catch (x) { uzen(hibaSzoveg(x)); } };
 async function pult() {
-  kod = ''; v = null; history.replaceState(null, '', location.pathname); takarit(); elozo = 'pult';
+  kod = ''; v = null; history.replaceState(null, '', location.pathname + '?inditas'); takarit(); elozo = 'pult';
   let p; try { p = await ker('pult', { token }); } catch (x) { if (x.kod === 401) return ujAzonosito(); uzen(hibaSzoveg(x)); return; }
   const mind = [{ ...NAGY, feladatok: p.feladatok.map((f) => f.id) }, ...p.kvizek];
-  app.replaceChildren(h('div', { class: 'pult' }, pultFej('Kvízek'),
+  app.replaceChildren(h('div', { class: 'pult' }, pultFej('Kvízek', () => { location.href = './'; }),
     h('div', { class: 'kvizracs' }, mind.map((k, i) => h('button', { class: 'kviz' + (i ? '' : ' nagy'), style: '--i:' + i, onclick: () => atmenet(() => kvizLap(k, p)) }, borito(k), h('b', {}, k.nev), h('span', {}, leirKviz(k)))),
       h('button', { class: 'kviz uj', style: '--i:' + mind.length, onclick: () => atmenet(() => keszito(null, p)) }, h('span', { class: 'plusz' }, '+'), h('div', {}, h('b', {}, 'Új kvíz'), h('br'), h('span', {}, 'Válogass feladatokat, írj saját kérdéseket')))),
     p.szobak.length > 0 && h('section', {}, h('h2', {}, 'Nyitott szobák'), h('div', { class: 'uveg lista' }, p.szobak.map((s) => h('div', { class: 'sor' }, h('b', { class: 'szam' }, kodIro(s.kod)), h('span', { class: 'nev kis' }, (s.nev ? s.nev + ', ' : '') + s.letszam + ' játékos, ' + (FAZIS[s.fazis] || 'folyamatban')),

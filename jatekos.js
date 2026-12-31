@@ -59,7 +59,7 @@ function kodLap() {
     await belepKoddal(mezo.value);
   } }, h('p', {}, 'Olvasd be a kivetítőn látható QR-kódot, vagy írd be a számot.'), mezo, h('button', { class: 'fo', type: 'submit' }, 'Tovább')),
     h('button', { class: 'mellek qrgomb', onclick: beolvaso }, svg('<path d="M3 8V4a1 1 0 011-1h4M16 3h4a1 1 0 011 1v4M21 16v4a1 1 0 01-1 1h-4M8 21H4a1 1 0 01-1-1v-4M7 7h4v4H7zM13 7h4v4h-4zM7 13h4v4H7zM13 13h1.500v1.500H13zM15.500 15.500H17V17h-1.500z" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/>', { viewBox: '0 0 24 24', width: 28, height: 28 }), 'QR-kód beolvasása'),
-    h('a', { href: 'gazda.html', class: 'kis', style: 'margin-top:24px' }, 'Én vagyok a házigazda'));
+    h('a', { href: '?inditas', class: 'kis', style: 'margin-top:24px' }, 'Kvízt indítok'));
 }
 const vel = (o) => { const k = Object.keys(o); return k[Math.floor(Math.random() * k.length)]; };
 const RESZ = [['alak', 'Karakter', AVATAR.ALAK], ['sapka', 'Fejfedő', AVATAR.SAPKA], ['szem', 'Szemüveg', AVATAR.SZEM], ['extra', 'Arc', AVATAR.EXTRA], ['nyak', 'Nyak', AVATAR.NYAK], ['tars', 'Kézben', AVATAR.TARS], ['hatter', 'Háttér', AVATAR.HATTER]];

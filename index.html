@@ -2,8 +2,8 @@
 <html lang="hu"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f1230"><meta name="robots" content="noindex"><title>Kvíz</title>
-<link rel="stylesheet" href="vendor/leaflet.css?v=10"><link rel="stylesheet" href="stilus.css?v=10"></head>
-<body class="telefon"><main id="app"></main><p id="uzenet" role="status" hidden></p>
-<script src="vendor/leaflet.js?v=10"></script><script src="beallitas.js?v=10"></script><script src="kozos.js?v=10"></script><script src="avatar.js?v=10"></script>
-<script src="feladat-terkep.js?v=10"></script><script src="feladat-meret-rajz.js?v=10"></script><script src="feladat-meret.js?v=10"></script><script src="feladat-ritka.js?v=10"></script><script src="feladat-szin.js?v=10"></script><script src="feladat-dal.js?v=10"></script><script src="feladat-tiz.js?v=10"></script><script src="feladat-vagas.js?v=10"></script><script src="feladat-kor.js?v=10"></script><script src="feladat-darab.js?v=10"></script><script src="feladat-emoji.js?v=10"></script><script src="feladat-sajat.js?v=10"></script>
-<script src="jatekos.js?v=10"></script></body></html>
+<link rel="stylesheet" href="vendor/leaflet.css?v=11"><link rel="stylesheet" href="stilus.css?v=11"></head>
+<body class="telefon"><script>const INDIT = new URLSearchParams(location.search).has('inditas'); if (INDIT) document.body.className = 'vetito';</script><main id="app"></main><p id="uzenet" role="status" hidden></p>
+<script src="vendor/leaflet.js?v=11"></script><script src="beallitas.js?v=11"></script><script src="kozos.js?v=11"></script><script src="avatar.js?v=11"></script>
+<script src="feladat-terkep.js?v=11"></script><script src="feladat-meret-rajz.js?v=11"></script><script src="feladat-meret.js?v=11"></script><script src="feladat-ritka.js?v=11"></script><script src="feladat-szin.js?v=11"></script><script src="feladat-dal.js?v=11"></script><script src="feladat-tiz.js?v=11"></script><script src="feladat-vagas.js?v=11"></script><script src="feladat-kor.js?v=11"></script><script src="feladat-darab.js?v=11"></script><script src="feladat-emoji.js?v=11"></script><script src="feladat-sajat.js?v=11"></script>
+<script>for (const f of INDIT ? ['vendor/qrcode.js', 'gazda.js'] : ['jatekos.js']) document.write('<script src="' + f + '?v=11"><\/script>');</script></body></html>
